@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Professionalism Programme — City of Wolverhampton College</title>
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<a class="skip" href="#setupPanel">Skip to programme set-up</a>
+<div class="wrap" id="mainContent">
+
+<!-- ================= WELCOME ================= -->
+<section id="welcome">
+  <div class="hero">
+    <img src="assets/images/hero.webp" width="1600" height="686" alt="Illustration of six diverse college learners and workers — business, construction, health care, creative media, catering and engineering — standing in front of a modern campus" />
+    <div class="hero-text">
+      <div class="dept">City of Wolverhampton College · BLT — Business Learning Technology</div>
+      <h1>Professionalism: your first week, done properly</h1>
+      <p>Employers tell us the same thing every year: qualifications get you noticed, but professionalism gets you hired — and keeps you hired. This short interactive programme shows you exactly what employers mean by it, tailored to the sector you're heading into.</p>
+      <div class="facts">
+        <span class="fact"><b>About 90 minutes</b> · seven modules, split over two or three sittings</span>
+        <span class="fact"><b>Entry level to HND</b> · 16+ and adult learners</span>
+        <span class="fact"><b>Tailored</b> to your sector</span>
+        <span class="fact"><b>Certificate</b> when all modules are complete and you pass the final check (10 of 14)</span>
+        <span class="fact"><b>No login</b> · progress saves on this device</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="resume-banner" id="resumeBanner" role="status"></div>
+  <div class="panel" id="setupPanel">
+    <h2>Set up your programme</h2>
+    <p class="lede">Tell us where you're heading and we'll shape the examples, scenarios and standards around your sector. Learning is chunked into short bursts and takes about 90 minutes in total, so most people do it over two or three sittings — a little reading, then an activity, scenario or check — so there's never a wall of text. Your progress saves automatically in this browser on this device, so you can leave and resume — no login needed. This is a college induction programme, not an externally accredited qualification: the certificate records completion of this programme only, and a static page like this cannot provide LMS/SCORM tracking or verified certification for your tutor.</p>
+
+    <div class="audio-card">
+      <span class="act-tag">Listen · optional</span>
+      <h3>Welcome in under 30 seconds</h3>
+      <p>A short spoken introduction to the programme. It never plays automatically — press play when you are ready. The full transcript is below the player.</p>
+      <audio controls preload="metadata" src="assets/audio/welcome.mp3" aria-label="Audio introduction: Welcome to Professionalism"></audio>
+      <details><summary>Read the transcript</summary><div class="transcript"><p>Welcome to Professionalism: your first week, done properly. Employers rarely start with grades. They start with five habits: reliable, respectful, presentable, responsible and positive. None of this is talent. It is behaviour, and you can practise it from day one.</p></div></details>
+    </div>
+
+    <h3 class="step-label"><span class="step-num">1</span> Which sector are you going into?</h3>
+    <div class="sector-grid" id="sectorGrid" role="group" aria-label="Choose your sector"></div>
+
+    <h3 class="step-label"><span class="step-num">2</span> What level are you studying at?</h3>
+    <div class="level-grid" id="levelGrid" role="group" aria-label="Choose your level"></div>
+
+    <h3 class="step-label"><span class="step-num">3</span> Your details <span style="font-weight:400;color:var(--muted);font-size:.92rem">(for your certificate — optional)</span></h3>
+    <div class="name-row">
+      <label class="f">Your name
+        <small>As you'd like it to appear on your completion summary.</small>
+        <input type="text" id="learnerName" autocomplete="name" placeholder="e.g. Alex Morgan" />
+      </label>
+      <label class="f">Your course
+        <small>e.g. Level 3 Business, HND Computing, T Level Health.</small>
+        <input type="text" id="learnerCourse" placeholder="e.g. Level 2 Hair &amp; Beauty" />
+      </label>
+    </div>
+
+    <h3 class="step-label"><span class="step-num">4</span> Rate yourself now <span style="font-weight:400;color:var(--muted);font-size:.92rem">(30 seconds — you'll repeat this at the end to see your progress)</span></h3>
+    <div id="selfStartBox"></div>
+
+    <div class="start-row">
+      <button class="btn amber" id="startBtn" disabled>Start the programme →</button>
+      <span class="hint" id="startHint">Choose your sector and level above to begin.</span>
+    </div>
+
+    <h3 style="font-family:inherit;margin:34px 0 0;font-size:1.15rem">What you'll cover</h3>
+    <ul class="outline" id="outlineList"></ul>
+
+    <div class="stretch" style="margin-top:26px">
+      <b>For tutors — reuse this content</b>
+      <p>Every module is built as a self-contained chunk (short reading, one or two interactions, a scenario or check, and a written reflection), so you can lift a single module into a tutorial, induction session or VLE page without taking the whole hour. Download the tutor content pack (Markdown .md file) for the full module text, learner outcomes, timings, level differentiation, every activity and quick-check answer, reflection prompts, sector standards, full video scripts/storyboards with production and accessibility guidance, and the final-check answer key — ready to paste into Moodle, Teams or slides. Tutors can also open this page with <code>?tutor=1</code> at the end of the address to see each module's video storyboard and script in place. Before delivery, add your college's absence-reporting route, safeguarding contact and student-support route where the pack prompts you — those local details are deliberately left as placeholders rather than guessed.</p>
+      <div class="final-actions">
+        <button type="button" class="btn secondary" id="tutorDownload">Download tutor content pack (.md)</button>
+        <button type="button" class="btn secondary" id="clearProgress">Clear saved progress on this device</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COURSE ================= -->
+<section id="course" aria-live="off">
+  <div class="course-grid">
+    <aside class="side">
+      <div class="who" id="sideWho"></div>
+      <div class="progress-track" role="progressbar" aria-label="Programme progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <p class="progress-note" id="progressNote">0 of 8 sections complete (7 modules + final check)</p>
+      <ul class="nav-list" id="navList"></ul>
+      <button class="btn secondary restart" id="restartBtn">← Change sector or level</button>
+      <p class="save-note" id="saveNote">Progress saves automatically in this browser on this device.</p>
+      <button class="btn secondary restart" id="exportProgress">Download progress backup (.json)</button>
+    </aside>
+    <main class="module" id="moduleMain" tabindex="-1"></main>
+  </div>
+</section>
+
+<footer class="page">Professionalism Programme · BLT — Business Learning Technology, City of Wolverhampton College<br>
+Built for first-week induction, Entry level to HND. Show your downloaded summary to your tutor when you've finished. This certificate records completion of this induction programme only — it is not externally accredited or verified.</footer>
+</div>
+<script src="js/data.js"></script>
+<script src="js/modules.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
