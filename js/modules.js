@@ -64,7 +64,7 @@ RENDER.m1 = function(){
      ["Responsible","You own your mistakes and follow safety rules. You also keep private information private."],
      ["Positive","You get stuck in and you take feedback well."]]),
     [one("What matters most in "+s.label, sectorBox("<p>"+esc(s.trust)+"</p>",true)),
-     classifyScreen("Try it: professional or not?","m1classify","Would an employer be happy with this? Tap your answer.",items,"m1")])
+     classifyScreen("Try it: do it or don't?","m1classify","Should you do this? Tap your answer.",items,"m1")])
   };
 };
 
@@ -179,7 +179,7 @@ RENDER.m4 = function(){
         "Two students walk off laughing while a learner checks on a student sitting alone and another learner tells a tutor what happened",
         "One learner checks on the person and another reports it. Both of them are doing the right thing.")),
      one("If you see it happen",flowDiagram("What to do","",[["Don't join in","Say something calmly if it's safe to."],["Check on them","Ask the person if they're OK."],["Report it","Tell your tutor or supervisor."]])),
-     classifyScreen("Try it: spot the professional","m4classify","Would this impress an employer?",items,"m4")])
+     classifyScreen("Try it: dressed and ready?","m4classify","Should you do this? Tap your answer.",items,"m4")])
   };
 };
 
@@ -229,7 +229,7 @@ RENDER.m5 = function(){
 RENDER.m6 = function(){
   var s=sector();
   var items=[
-   {text:"A selfie at placement with customers in the background.",pro:false,why:"It breaks confidentiality and could end your placement."},
+   {text:"Taking a selfie at placement with customers in the background.",pro:false,why:"It breaks confidentiality and could end your placement."},
    {text:"Checking your privacy settings before you post.",pro:true,why:"Employers do look."},
    {text:"Letting a friend use your password 'just once'.",pro:false,why:"You're responsible for anything done with your login."},
    {text:"Using AI to help you plan, then writing it yourself and saying you used it.",pro:true,why:"Many courses allow AI if you're open about it. Check what yours says."},
@@ -247,7 +247,7 @@ RENDER.m6 = function(){
     one("Don't post about the people you serve", para("Never post about "+esc(s.served)+".","That includes funny stories, even without a photo.")),
     one("Stop before you post",flowDiagram("Four quick checks","",[["Stop","Don't post when you're angry or to get a laugh at someone's expense."],["Think","Who could see this?"],["Own","Is it yours to share?"],["Post","Only if it passes all three."]])),
     one("Integrity", para("Integrity means being honest even when it costs you something, like owning up to a mistake or recording a result you'd rather not.")+sectorBox("<p>"+esc(s.trust)+"</p>")),
-    classifyScreen("Try it: online and honest?","m6classify","Would an employer be happy with this?",items,"m6"),
+    classifyScreen("Try it: online and honest?","m6classify","Should you do this? Tap your answer.",items,"m6"),
     one("Spot it, report it", figure("assets/images/hazard.webp",
         "A learner in hi-vis and safety glasses pointing out a trailing cable in an oil spill to his supervisor, with a warning sign already in place",
         "He put a warning sign out, then told his supervisor straight away."))

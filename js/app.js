@@ -97,7 +97,7 @@ function wireClassify(id, items, moduleId){
       +(right===items.length?"You got them all right.":"Have a look at the ones you missed below.")+'</div>'
       +'<details class="review"'+(right<items.length?' open':'')+'><summary>See all '+items.length+'</summary>'
       +items.map(function(it,i){ var c=(p[i]==="pro")===it.pro;
-        return '<div class="review-item '+(c?"good":"warn")+'"><p><b>'+esc(it.text)+'</b></p><p>'+(it.pro?"Professional. ":"Needs work. ")+esc(it.why)+'</p></div>'; }).join("")
+        return '<div class="review-item '+(c?"good":"warn")+'"><p><b>'+esc(it.text)+'</b></p><p>'+(it.pro?"Do it. ":"Don't do it. ")+esc(it.why)+'</p></div>'; }).join("")
       +'</details>';
     refreshGate();
   }
@@ -106,8 +106,8 @@ function wireClassify(id, items, moduleId){
     body.innerHTML='<p class="q-count">Statement '+(i+1)+' of '+items.length+'</p>'
       +'<div class="q-bar"><span style="width:'+Math.round(i/items.length*100)+'%"></span></div>'
       +'<p class="statement">'+esc(it.text)+'</p>'
-      +'<div class="choice-row"><button type="button" class="choice big" data-val="pro">✓ Professional</button>'
-      +'<button type="button" class="choice big" data-val="not">✕ Needs work</button></div>'
+      +'<div class="choice-row"><button type="button" class="choice big" data-val="pro"><span aria-hidden="true">✓ </span>Do it</button>'
+      +'<button type="button" class="choice big" data-val="not"><span aria-hidden="true">✕ </span>Don\'t do it</button></div>'
       +'<div class="feedback" role="status"></div><div class="inner-next"></div>';
     body.querySelector(".choice-row").addEventListener("click",function(e){
       var b=e.target.closest(".choice"); if(!b || picks(id)[i]!==undefined) return;
@@ -117,7 +117,7 @@ function wireClassify(id, items, moduleId){
       b.classList.add(correct?"picked-right":"picked-wrong");
       var fb=body.querySelector(".feedback");
       fb.className="feedback show "+(correct?"good":"warn");
-      fb.innerHTML="<b>"+(correct?"Yes.":"Not quite. This one is "+(it.pro?"professional":"one that needs work")+".")+"</b> "+esc(it.why);
+      fb.innerHTML="<b>"+(correct?(it.pro?"Right, do it.":"Right, don't do it."):(it.pro?"Not quite. You should do this.":"Not quite. You shouldn't do this."))+"</b> "+esc(it.why);
       var last=i===items.length-1;
       body.querySelector(".inner-next").innerHTML='<button type="button" class="btn">'+(last?"See your score":"Next statement")+' →</button>';
       body.querySelector(".inner-next button").addEventListener("click",function(){ var n=firstOpen(); if(n<0){ checkModuleComplete(moduleId); summary(); } else show(n); });
@@ -318,8 +318,8 @@ function renderScreen(){
   window.scrollTo({top:0,left:0,behavior:"instant"});
   var t=$("screenTitle"); if(t) t.focus({preventScroll:true});
 }
-var ACTIVITY_NAMES={m1classify:"the 'professional or not?' activity",m2sc1:"the cancelled-bus question",m2sc2:"the 'you're ill' question",
-  m3listen:"the 'someone is upset' question",m3email:"the 'which email?' question",m4classify:"the 'spot the professional' activity",
+var ACTIVITY_NAMES={m1classify:"the 'do it or don't?' activity",m2sc1:"the cancelled-bus question",m2sc2:"the 'you're ill' question",
+  m3listen:"the 'someone is upset' question",m3email:"the 'which email?' question",m4classify:"the 'dressed and ready?' activity",
   m5fb:"the feedback question",m5team:"the struggling-teammate question",m6classify:"the 'online and honest?' activity",
   m7star:"the interview-answer question",m7follow:"the after-the-interview question",qc:"the two 'check your learning' questions"};
 

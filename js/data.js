@@ -400,12 +400,12 @@ var TUTOR_NOTES = [
  {reuse:"Collect printed or PDF certificates as induction evidence, and look at the commitments again at half-term."}
 ];
 var ACTIVITY_ANSWERS=[
- ["Professional or not: arriving ten minutes early (professional); checking your phone while a customer talks (needs work); owning up to a mistake (professional); doing the bare minimum (needs work); greeting people by name (professional); complaining about your placement online (needs work); asking when you don't understand (professional); leaving a shared space untidy (needs work)."],
+ ["Do it or don't: arriving ten minutes early (do it); checking your phone while a customer talks (don't do it); owning up to a mistake (do it); doing the bare minimum (don't do it); greeting people by name (do it); complaining about your placement online (don't do it); asking when you don't understand (do it); leaving a shared space untidy (don't do it)."],
  ["Cancelled bus: phone ahead, explain briefly, give a new arrival time and apologise. Ill: follow the absence procedure before the start time, with a reason and an expected return date."],
  ["Someone upset: listen, stay calm, say sorry they've been kept waiting and explain what you'll do. Which email: the one with a greeting, what's happened, the next step, and full name and group."],
- ["Spot the professional: correct, clean uniform (professional); banned trainers or jewellery (needs work); unwashed uniform (needs work); standing to greet a visitor (professional); sighing and eye-rolling (needs work); tidy tools and workspace (professional)."],
+ ["Dressed and ready: correct, clean uniform (do it); banned trainers or jewellery (don't do it); unwashed uniform (don't do it); standing to greet a visitor (do it); sighing and eye-rolling (don't do it); tidy tools and workspace (do it)."],
  ["Feedback in front of others: listen, ask a question, thank them and agree what to change. Struggling teammate: offer to help and check the whole task is on track."],
- ["Online and honest: placement selfie with customers in the background (needs work); checking privacy settings (professional); sharing a password (needs work); using AI to plan, writing it yourself and saying so (professional); handing in AI-written work as your own (needs work); reporting a hazard (professional)."],
+ ["Online and honest: placement selfie with customers in the background (don't do it); checking privacy settings (do it); sharing a password (don't do it); using AI to plan, writing it yourself and saying so (do it); handing in AI-written work as your own (don't do it); reporting a hazard (do it)."],
  ["Best interview answer: the Saturday-job STAR example. After the interview: a short thank-you email the same day."]
 ];
 
