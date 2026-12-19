@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Tutor guide — Professionalism Programme</title>
+<link rel="stylesheet" href="css/styles.css" />
+<style>
+.tutor-bar{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-top:18px}
+.tutor-bar label{flex:1 1 220px}
+#tutorBody h1{font-size:1.8rem;margin:0 0 .4rem}
+#tutorBody h2{font-size:1.35rem;margin:28px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+#tutorBody h3{font-size:1.08rem;margin:18px 0 6px}
+#tutorBody li{margin:5px 0}
+@media print{.tutor-bar,.no-print{display:none!important}.panel{box-shadow:none;border:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel">
+    <p class="no-print"><a href="index.html">← Back to the course</a></p>
+    <div class="tutor-bar">
+      <label class="f">Show examples for sector<select id="tSector"></select></label>
+      <label class="f">Level<select id="tLevel"></select></label>
+      <button type="button" class="btn secondary" id="tDownload">Download as Markdown</button>
+      <button type="button" class="btn secondary" onclick="window.print()">Print</button>
+    </div>
+    <div id="tutorBody"></div>
+  </div>
+  <footer class="page">Professionalism Programme · BLT — Business Learning Technology, City of Wolverhampton College</footer>
+</div>
+<script src="js/data.js"></script>
+<script src="js/modules.js"></script>
+<script src="js/app.js"></script>
+<script src="js/tutor.js"></script>
+</body>
+</html>

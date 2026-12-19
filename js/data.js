@@ -94,23 +94,33 @@ var LEVELS = [
 ];
 
 var MODULES = [
- {id:"m1", title:"What employers mean by professionalism", mins:10,
-  blurb:"The five habits employers actually judge you on."},
- {id:"m2", title:"Reliability: turning up, on time, every time", mins:12,
+ {id:"m1", title:"What employers mean by professionalism", mins:8,
+  blurb:"The five habits employers judge you on."},
+ {id:"m2", title:"Reliability: on time, every time", mins:9,
   blurb:"Punctuality, attendance and what to do when life gets in the way."},
- {id:"m3", title:"Communication that builds trust", mins:13,
-  blurb:"Speaking, listening, email and phone manners."},
- {id:"m4", title:"Presentation and conduct", mins:11,
-  blurb:"Dress, uniform, body language and behaviour in your sector."},
- {id:"m5", title:"Teamwork, attitude and feedback", mins:12,
-  blurb:"Being someone others want to work with — and grow with."},
- {id:"m6", title:"Your digital footprint and integrity", mins:12,
-  blurb:"Social media, confidentiality and doing the right thing."},
- {id:"m7", title:"Interviewing: professional from hello to follow-up", mins:11,
-  blurb:"Preparation, first impressions, STAR answers, questions to ask and following up."},
- {id:"final", title:"Final check & your professionalism pledge", mins:10,
-  blurb:"Fourteen questions across all seven modules (pass mark 10), your three commitments, and your certificate."}
+ {id:"m3", title:"Communication that builds trust", mins:11,
+  blurb:"Talking, listening, difficult conversations and email."},
+ {id:"m4", title:"Presentation and conduct", mins:9,
+  blurb:"Dress, uniform, body language and respect for everyone."},
+ {id:"m5", title:"Teamwork, attitude and feedback", mins:10,
+  blurb:"Being someone others want to work with — and knowing where the lines are."},
+ {id:"m6", title:"Integrity, safety and your digital footprint", mins:10,
+  blurb:"Social media, honesty, safety and keeping information private."},
+ {id:"m7", title:"Interviews: from hello to follow-up", mins:9,
+  blurb:"Preparing, first impressions, STAR answers and following up."},
+ {id:"final", title:"Final check and your certificate", mins:12,
+  blurb:"Fourteen questions, your three commitments and your certificate."}
 ];
+/* The one written response at the end of each module (all levels). */
+var REFLECT_PROMPTS = {
+ m1:"Which of the five habits is already your strength, and which one will you work on this term? Give a real example.",
+ m2:"Write your reliability plan: what time you will leave home, your backup if transport fails, and who you will contact if you are late or ill.",
+ m3:"Write a short email to your tutor introducing yourself: who you are, your course, one goal for this term and one question you have. Use the five parts.",
+ m4:"Describe what you will wear and bring on a practical or placement day, head to toe. Is there anything you still need to get or check?",
+ m5:"Think of some feedback you have had before — at school, work or home. What did you do with it, and what would you do now?",
+ m6:"Picture an employer searching for you online. What would they find? Is there anything you will tidy up this week?",
+ m7:"Write one STAR example you could use at an interview, in four short sentences: Situation, Task, Action, Result."
+};
 
 var OUTCOMES=[
  {outcome:"Name the five professionalism habits and judge everyday behaviours against them.",skills:["Teamwork","Aiming high / Planning"]},
