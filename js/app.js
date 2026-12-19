@@ -82,10 +82,10 @@ function wireClassify(id, items, moduleId){
   function summary(){
     var p=picks(id), right=items.filter(function(it,i){ return (p[i]==="pro")===it.pro; }).length;
     body.innerHTML='<div class="result '+(right===items.length?"pass":"ok")+'"><b>You got '+right+' out of '+items.length+'.</b> '
-      +(right===items.length?"A professional eye already.":"Have a look at the ones you missed below.")+'</div>'
+      +(right===items.length?"You got them all right.":"Have a look at the ones you missed below.")+'</div>'
       +'<details class="review"'+(right<items.length?' open':'')+'><summary>See all '+items.length+'</summary>'
       +items.map(function(it,i){ var c=(p[i]==="pro")===it.pro;
-        return '<div class="review-item '+(c?"good":"warn")+'"><p><b>'+esc(it.text)+'</b></p><p>'+(it.pro?"Professional":"Needs work")+' — '+esc(it.why)+'</p></div>'; }).join("")
+        return '<div class="review-item '+(c?"good":"warn")+'"><p><b>'+esc(it.text)+'</b></p><p>'+(it.pro?"Professional. ":"Needs work. ")+esc(it.why)+'</p></div>'; }).join("")
       +'</details>';
     refreshGate();
   }
@@ -105,7 +105,7 @@ function wireClassify(id, items, moduleId){
       b.classList.add(correct?"picked-right":"picked-wrong");
       var fb=body.querySelector(".feedback");
       fb.className="feedback show "+(correct?"good":"warn");
-      fb.innerHTML="<b>"+(correct?"Yes!":"Not quite — it’s "+(it.pro?"professional":"one that needs work")+".")+"</b> "+esc(it.why);
+      fb.innerHTML="<b>"+(correct?"Yes.":"Not quite. This one is "+(it.pro?"professional":"one that needs work")+".")+"</b> "+esc(it.why);
       var last=i===items.length-1;
       body.querySelector(".inner-next").innerHTML='<button type="button" class="btn">'+(last?"See your score":"Next statement")+' →</button>';
       body.querySelector(".inner-next button").addEventListener("click",function(){ var n=firstOpen(); if(n<0){ checkModuleComplete(moduleId); summary(); } else show(n); });
@@ -131,7 +131,7 @@ function showScenarioPick(root, options, i){
   btn.classList.add(options[i].best?"picked-right":"picked-wrong");
   var fb=root.querySelector(".feedback");
   fb.className="feedback show "+(options[i].best?"good":"warn");
-  fb.innerHTML="<b>"+(options[i].best?"That’s the professional call.":"Not the best choice.")+"</b> "+esc(options[i].why)
+  fb.innerHTML="<b>"+(options[i].best?"Good choice.":"Not the best choice.")+"</b> "+esc(options[i].why)
     +(options[i].best?"":" Try another.");
 }
 function wireScenario(id, options, moduleId){
@@ -169,12 +169,12 @@ function checkModuleComplete(moduleId){
 function introScreens(i){
   var m=MODULES[i], o=OUTCOMES[i], t=levelTask(m.id), out=[];
   out.push({t:m.title, html:'<p class="point-text">'+RENDER_INTRO[i]+'</p>'
-    +(o?'<div class="outcome"><b>You’ll learn to:</b> '+esc(o.outcome)+'</div>':'')
+    +(o?'<div class="outcome"><b>In this module you will learn to</b> '+esc(o.outcome)+'</div>':'')
     +'<p class="muted">About '+m.mins+' minutes.</p>'});
   if(i<7 && state.level==="foundation" && t && t.glossary){
     out.push({t:"Key words", html:'<div class="glossary">'+t.glossary.map(function(g){
       return '<div><b>'+esc(g[0])+'</b>'+esc(g[1])+'</div>';
-    }).join("")+'</div><p class="muted">Any other new words? Ask your tutor — that’s professional, not a weakness.</p>'});
+    }).join("")+'</div><p class="muted">If you come across any other new words, ask your tutor.</p>'});
   }
   return out;
 }
@@ -216,7 +216,7 @@ function makeItYoursScreens(i){
   if(state.level!=="foundation" && t){
     out.push({t:"Stretch yourself (optional)", html:'<p class="point-text">'+esc(t.task)+'</p>'
       +'<textarea data-stretch="'+id+'" aria-label="Your stretch answer" placeholder="Optional…">'+esc(state.stretch[id]||"")+'</textarea>'
-      +'<p class="muted">Optional — skip it if you like.</p>',
+      +'<p class="muted">This is optional. Skip it if you like.</p>',
       wire:function(){ var el=document.querySelector("[data-stretch]"); el.addEventListener("input",function(){ state.stretch[id]=el.value; saveProgress(); }); }});
   }
   return out;
@@ -237,9 +237,9 @@ function completeScreen(i){
       return;
     }
     var links=FURTHER_LINKS[i]||[];
-    area.innerHTML='<div class="done-badge">✓</div><p class="point-text" style="text-align:center">Well done — that’s Module '+(i+1)+' finished.</p>'
+    area.innerHTML='<div class="done-badge">✓</div><p class="point-text" style="text-align:center">Well done. You have finished Module '+(i+1)+'.</p>'
       +(links.length?'<div class="more"><b>Want to know more? (optional)</b><ul>'+links.map(function(l){
-        return '<li><a href="'+l.url+'" target="_blank" rel="noopener noreferrer">'+esc(l.title)+'</a> <span class="muted">— '+esc(l.src)+'</span></li>'; }).join("")+'</ul></div>':'');
+        return '<li><a href="'+l.url+'" target="_blank" rel="noopener noreferrer">'+esc(l.title)+'</a> <span class="muted">('+esc(l.src)+')</span></li>'; }).join("")+'</ul></div>':'');
   }};
 }
 
@@ -301,10 +301,10 @@ function renderScreen(){
   window.scrollTo({top:0,left:0,behavior:"instant"});
   var t=$("screenTitle"); if(t) t.focus({preventScroll:true});
 }
-var ACTIVITY_NAMES={m1classify:"the “professional or not?” activity",m2sc1:"the cancelled-bus question",m2sc2:"the “you’re ill” question",
-  m3listen:"the “someone is upset” question",m3email:"the “which email?” question",m4classify:"the “spot the professional” activity",
-  m5fb:"the feedback question",m5team:"the struggling-teammate question",m6classify:"the “online and honest?” activity",
-  m7star:"the interview-answer question",m7follow:"the after-the-interview question",qc:"the two “check your learning” questions"};
+var ACTIVITY_NAMES={m1classify:"the 'professional or not?' activity",m2sc1:"the cancelled-bus question",m2sc2:"the 'you're ill' question",
+  m3listen:"the 'someone is upset' question",m3email:"the 'which email?' question",m4classify:"the 'spot the professional' activity",
+  m5fb:"the feedback question",m5team:"the struggling-teammate question",m6classify:"the 'online and honest?' activity",
+  m7star:"the interview-answer question",m7follow:"the after-the-interview question",qc:"the two 'check your learning' questions"};
 
 /* ================= SIDEBAR ================= */
 function buildNav(){
@@ -333,8 +333,8 @@ function closeMenu(){ var sd=$("side"); if(sd){ sd.classList.remove("open"); $("
 function finalScreens(){
   RENDER_INTRO[7]="";
   return [
-    {t:"The final check", html:'<p class="point-text">Last part! Fourteen questions — two from each module. You need <strong>'+PASS_MARK+'</strong> right to pass.</p>'
-      +'<ul class="check-visual"><li>One question at a time</li><li>Answers lock — think before you tap</li><li>Didn’t pass? You’ll see what to revisit, then try new questions</li></ul>'},
+    {t:"The final check", html:'<p class="point-text">This is the last part. There are fourteen questions, two from each module, and you need '+PASS_MARK+' right to pass.</p>'
+      +'<ul class="check-visual"><li>One question at a time</li><li>You can only answer each question once</li><li>If you don&#39;t pass, you&#39;ll see which modules to look at again, then get a new set of questions</li></ul>'},
     {t:"Final check", act:"quiz", html:'<div id="quizArea"></div>', wire:renderQuiz,
       gate:function(){ return state.quizScore!==null && state.quizScore>=PASS_MARK; }},
     {t:"Rate yourself again", html:'<p>The same five habits as at the start. Be honest.</p><div id="selfEndBox"></div>',
@@ -373,10 +373,10 @@ function renderQuiz(){
   } else {
     var missed={};
     Q.forEach(function(item,qi){ if(state.quizAnswers[qi]!==item.answer) missed[item.mod]=true; });
-    area.innerHTML='<div class="result fail"><b>'+right+' out of '+Q.length+' — not quite this time.</b> You need '+PASS_MARK+' to pass.</div>'
+    area.innerHTML='<div class="result fail"><b>'+right+' out of '+Q.length+'. Not quite this time.</b> You need '+PASS_MARK+' to pass.</div>'
       +'<p>Have another look at these modules:</p><div class="revisit">'
       +Object.keys(missed).map(function(m){return '<button type="button" class="btn secondary" data-nav="'+m+'">Module '+(parseInt(m,10)+1)+': '+esc(MODULES[m].title)+'</button>';}).join("")
-      +'</div><p>When you’re ready, try again. You’ll get a different set of questions.</p>'
+      +'</div><p>When you&#39;re ready, try again with a different set of questions.</p>'
       +'<button type="button" class="btn" id="retakeBtn">Try again with new questions</button>';
     $("retakeBtn").addEventListener("click",function(){
       state.quizAnswers={}; state.quizScore=null; state.quizAttempts=(state.quizAttempts||0)+1;
@@ -396,8 +396,8 @@ function wirePledges(){
     var i=parseInt(btn.getAttribute("data-pledge"),10), at=state.pledges.indexOf(i);
     if(at>=0){ state.pledges.splice(at,1); btn.setAttribute("aria-pressed","false"); }
     else if(state.pledges.length<3){ state.pledges.push(i); btn.setAttribute("aria-pressed","true"); }
-    else { $("pledgeCount").textContent="You already have three. Tap one you’ve chosen to swap it."; return; }
-    $("pledgeCount").textContent=state.pledges.length+" of 3 chosen"+(state.pledges.length===3?" — that’s your pledge.":"");
+    else { $("pledgeCount").textContent="You already have three. Tap one you've chosen to swap it."; return; }
+    $("pledgeCount").textContent=state.pledges.length+" of 3 chosen"+(state.pledges.length===3?". Done.":"");
     saveProgress(); refreshGate();
   });
 }
@@ -435,7 +435,7 @@ function renderCertificate(){
   state.done.final=true; saveProgress(); updateProgress();
   var s=sector(), today=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
   var name=state.name||"";
-  area.innerHTML='<p class="lead">Congratulations — you have completed the Professionalism Programme.</p>'
+  area.innerHTML='<p class="lead">Congratulations. You have completed the Professionalism Programme.</p>'
     +'<div class="print-area"><div class="cert">'
     +'<div class="cert-kicker">City of Wolverhampton College</div><h3>Certificate of Completion</h3>'
     +'<p class="muted" style="margin:0">Professionalism Programme</p>'
@@ -444,7 +444,7 @@ function renderCertificate(){
     +'<p style="margin:16px 0 4px"><strong>My three commitments</strong></p><ul>'
     +state.pledges.map(function(i){return '<li>'+esc(PLEDGES[i])+'</li>';}).join("")+'</ul></div>'
     +'<div class="summary-print"><h3>How I rated myself</h3><ul>'
-    +SELF_HABITS.map(function(h,i){return '<li>'+esc(h.split(" — ")[0])+': '+RATE_LABELS[state.selfStart[i]]+' → '+RATE_LABELS[state.selfEnd[i]]+'</li>';}).join("")
+    +SELF_HABITS.map(function(h,i){return '<li>'+esc(h.split(":")[0])+': '+RATE_LABELS[state.selfStart[i]]+' at the start, '+RATE_LABELS[state.selfEnd[i]].toLowerCase()+' at the end'+'</li>';}).join("")
     +'</ul><h3>What I wrote</h3>'
     +MODULES.slice(0,7).map(function(m,i){
       var r=(state.reflections[m.id]||"").trim();
