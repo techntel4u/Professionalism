@@ -109,6 +109,7 @@ function wireClassify(id, items, moduleId){
       +'<div class="choice-row"><button type="button" class="choice big" data-val="pro"><span aria-hidden="true">✓ </span>Do it</button>'
       +'<button type="button" class="choice big" data-val="not"><span aria-hidden="true">✕ </span>Don\'t do it</button></div>'
       +'<div class="feedback" role="status"></div><div class="inner-next"></div>';
+    if(window.Narr) Narr.statement(id,i,body.querySelector(".statement"));
     body.querySelector(".choice-row").addEventListener("click",function(e){
       var b=e.target.closest(".choice"); if(!b || picks(id)[i]!==undefined) return;
       var val=b.getAttribute("data-val"); picks(id)[i]=val; saveProgress();
@@ -118,6 +119,7 @@ function wireClassify(id, items, moduleId){
       var fb=body.querySelector(".feedback");
       fb.className="feedback show "+(correct?"good":"warn");
       fb.innerHTML="<b>"+(correct?(it.pro?"Right, do it.":"Right, don't do it."):(it.pro?"Not quite. You should do this.":"Not quite. You shouldn't do this."))+"</b> "+esc(it.why);
+      if(window.Narr) Narr.tryitFeedback(id,i,correct,it.pro,fb);
       var last=i===items.length-1;
       body.querySelector(".inner-next").innerHTML='<button type="button" class="btn">'+(last?"See your score":"Next statement")+' →</button>';
       body.querySelector(".inner-next button").addEventListener("click",function(){ var n=firstOpen(); if(n<0){ checkModuleComplete(moduleId); summary(); } else show(n); });
@@ -211,6 +213,7 @@ function quickCheckScreens(i){
         $("qcBox").addEventListener("click",function(e){
           var b=e.target.closest(".option"); if(!b) return;
           var oi=parseInt(b.getAttribute("data-opt"),10); picks(key)[qi]=oi; show(oi);
+          if(window.Narr) Narr.checkFeedback(id,qi,oi===item.answer,$("qcFb"));
           var all=QUICK_CHECKS[i].every(function(it,n){ return picks(key)[n]===it.answer; });
           if(all){ state.qcDone[id]=true; checkModuleComplete(id); }
           saveProgress(); refreshGate();
@@ -305,6 +308,7 @@ function renderScreen(){
     +'</div>';
   $("moduleMain").innerHTML=html;
   if(sc.wire) sc.wire();
+  if(window.Narr) Narr.onScreen(m.id, sc);
   refreshGate();
   if($("backBtn")) $("backBtn").addEventListener("click",function(){
     if(k>0){ state.pos[m.id]=k-1; saveProgress(); renderScreen(); }
