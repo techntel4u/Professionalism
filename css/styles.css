@@ -21,7 +21,7 @@ a{color:var(--teal-d)}
 
 /* ---------- hero / welcome ---------- */
 .hero{background:var(--navy);color:#fff;border-radius:0 0 26px 26px;overflow:hidden;margin:0 -18px}
-.hero img{width:100%;height:auto;display:block;aspect-ratio:1600/686;object-fit:cover}
+.hero img{width:100%;height:auto;display:block;aspect-ratio:1600/807;object-fit:cover}
 .hero-text{padding:26px 26px 30px}
 .hero .dept{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.8rem;color:var(--amber)}
 .hero h1{font-size:clamp(1.9rem,5vw,3.1rem);font-weight:900;margin:.35rem 0 .6rem}
@@ -385,7 +385,7 @@ body{font-size:18px}
 
 /* welcome wizard */
 #welcome .hero-card{background:var(--navy);color:#fff;border-radius:0 0 26px 26px;overflow:hidden;margin:0 -18px}
-#welcome .hero-card img{width:100%;height:auto;display:block;aspect-ratio:1600/686;object-fit:cover}
+#welcome .hero-card img{width:100%;height:auto;display:block;aspect-ratio:1600/807;object-fit:cover}
 #welcome .hero-card h1{font-size:clamp(2.2rem,7vw,3.4rem);font-weight:900;margin:.3rem 0 .4rem}
 .hero-sub{font-size:1.2rem;color:#d7e5f2;margin:0;max-width:34rem}
 .btn.big{font-size:1.15rem;padding:16px 34px}
