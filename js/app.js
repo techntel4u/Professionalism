@@ -459,16 +459,27 @@ function renderCertificate(){
     return;
   }
   state.done.final=true; saveProgress(); updateProgress();
-  var s=sector(), today=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});
+  var s=sector();
+  if(!state.completedOn){ state.completedOn=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}); saveProgress(); }
+  var today=state.completedOn;
   var name=state.name||"";
   area.innerHTML='<p class="lead">Congratulations. You have completed the Professionalism Programme.</p>'
-    +'<div class="print-area"><div class="cert">'
-    +'<div class="cert-kicker">City of Wolverhampton College</div><h3>Certificate of Completion</h3>'
-    +'<p class="muted" style="margin:0">Professionalism Programme</p>'
-    +'<div class="cert-name">'+(name?esc(name):'<span class="muted">Your name</span>')+'</div>'
-    +'<p class="cert-meta">'+(state.personCode?'Person code: '+esc(state.personCode)+(state.email?' · '+esc(state.email):'')+'<br>':'')+esc(s.label)+' · '+esc(levelLabel())+'<br>Final check: '+state.quizScore+' out of 14 · '+today+'</p>'
-    +'<p style="margin:16px 0 4px"><strong>My three commitments</strong></p><ul>'
-    +state.pledges.map(function(i){return '<li>'+esc(PLEDGES[i])+'</li>';}).join("")+'</ul></div>'
+    +'<div class="print-area"><div class="certificate" role="img" aria-label="Certificate of Completion for '+esc(name||"you")+', Professionalism Programme, '+esc(s.label)+', '+esc(levelLabel())+', '+today+'">'
+    +'<div class="cf-inner">'
+    +'<div class="cf-org">City of Wolverhampton College</div>'
+    +'<div class="cf-rule"></div>'
+    +'<div class="cf-title">Certificate of Completion</div>'
+    +'<div class="cf-small">This is to certify that</div>'
+    +'<div class="cf-name">'+(name?esc(name):'Your name')+'</div>'
+    +'<div class="cf-small">has successfully completed the</div>'
+    +'<div class="cf-course">Professionalism Programme</div>'
+    +'<div class="cf-meta">'+esc(s.label)+' &middot; '+esc(levelLabel())+'</div>'
+    +'<div class="cf-habits"><span>Reliable</span><span>Respectful</span><span>Presentable</span><span>Responsible</span><span>Positive</span></div>'
+    +'<div class="cf-foot">'
+    +'<div class="cf-sign"><div class="cf-val">'+today+'</div><div class="cf-line"></div><div class="cf-lab">Date</div></div>'
+    +'<div class="cf-seal"><div><b>Passed</b><span>Final check</span><span>'+state.quizScore+' / 14</span></div></div>'
+    +'<div class="cf-sign"><div class="cf-val">&nbsp;</div><div class="cf-line"></div><div class="cf-lab">Tutor signature</div></div>'
+    +'</div></div></div>'
     +'<div class="summary-print"><h3>How I rated myself</h3><ul>'
     +SELF_HABITS.map(function(h,i){return '<li>'+esc(h.split(":")[0])+': '+RATE_LABELS[state.selfStart[i]]+' at the start, '+RATE_LABELS[state.selfEnd[i]].toLowerCase()+' at the end'+'</li>';}).join("")
     +'</ul><h3>What I wrote</h3>'

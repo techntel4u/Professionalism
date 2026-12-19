@@ -444,3 +444,40 @@ body{font-size:18px}
 #wiz0 .listen-bar{margin:14px 0 4px}
 #wiz0 .read-aloud{color:#d7e5f2}
 .listen-btn .ico{display:inline-block;min-width:1.1em}
+
+/* ---------- certificate of completion ---------- */
+.certificate{container-type:inline-size;aspect-ratio:297/210;width:100%;margin:22px 0;background:#fffdf7;color:#16283c;
+  border:1.6cqw solid #0b2340;box-shadow:var(--shadow);position:relative;box-sizing:border-box}
+.certificate .cf-inner{position:absolute;inset:1.4cqw;border:.35cqw solid #f2a541;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:2.5cqw 5cqw;
+  background:radial-gradient(circle at 50% 42%,rgba(14,124,134,.06),transparent 60%)}
+.cf-org{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:800;letter-spacing:.32em;text-transform:uppercase;
+  font-size:1.55cqw;color:#0a5c64}
+.cf-rule{width:14cqw;height:.3cqw;background:#f2a541;margin:1.4cqw auto 1.8cqw}
+.cf-title{font-family:Georgia,"Times New Roman",serif;font-size:5.6cqw;font-weight:700;color:#0b2340;line-height:1.05}
+.cf-small{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:1.9cqw;color:#52667c;margin-top:2.2cqw}
+.cf-name{font-family:Georgia,"Times New Roman",serif;font-size:5cqw;font-weight:700;color:#0e7c86;margin-top:.8cqw;line-height:1.1;
+  padding:0 3cqw .6cqw;border-bottom:.2cqw solid #d5e0ea;min-width:45%}
+.cf-course{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:900;font-size:3cqw;color:#0b2340;margin-top:.8cqw}
+.cf-meta{font-size:1.75cqw;color:#52667c;margin-top:.6cqw}
+.cf-habits{display:flex;gap:1cqw;flex-wrap:wrap;justify-content:center;margin-top:2cqw}
+.cf-habits span{font-size:1.35cqw;font-weight:700;color:#0a5c64;border:.15cqw solid #0e7c86;border-radius:99cqw;padding:.35cqw 1.4cqw}
+.cf-foot{display:flex;align-items:flex-end;justify-content:space-between;width:88%;margin-top:3cqw}
+.cf-sign{width:26cqw;text-align:center}
+.cf-val{font-family:Georgia,"Times New Roman",serif;font-size:1.9cqw;color:#16283c;min-height:2.4cqw}
+.cf-line{height:.15cqw;background:#16283c;margin:.6cqw 0}
+.cf-lab{font-size:1.3cqw;letter-spacing:.12em;text-transform:uppercase;color:#52667c;font-weight:700}
+.cf-seal{width:13cqw;height:13cqw;border-radius:50%;background:#f2a541;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 .5cqw #fffdf7,0 0 0 .8cqw #f2a541;color:#0b2340}
+.cf-seal div{display:flex;flex-direction:column;line-height:1.15}
+.cf-seal b{font-size:2.1cqw;font-weight:900;text-transform:uppercase;letter-spacing:.08em}
+.cf-seal span{font-size:1.25cqw;font-weight:700}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  html,body{margin:0!important;padding:0!important;background:#fff!important}
+  .wrap,#course,.course-grid,#moduleMain,.module,.screen-body,#certArea,.print-area{max-width:none!important;width:auto!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;min-height:0!important}
+  .certificate{width:297mm;height:209mm;aspect-ratio:auto;margin:0;box-shadow:none;break-after:page;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .summary-print{padding:14mm 18mm;font-size:11pt}
+  .summary-print h3{margin-top:0}
+}
