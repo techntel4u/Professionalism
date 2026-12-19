@@ -107,7 +107,7 @@ function wireClassify(id, items, moduleId){
       fb.className="feedback show "+(correct?"good":"warn");
       fb.innerHTML="<b>"+(correct?"Yes.":"Not quite. This one is "+(it.pro?"professional":"one that needs work")+".")+"</b> "+esc(it.why);
       var last=i===items.length-1;
-      body.querySelector(".inner-next").innerHTML='<button type="button" class="btn">'+(last?"See your score":"Next statement")+'</button>';
+      body.querySelector(".inner-next").innerHTML='<button type="button" class="btn">'+(last?"See your score":"Next statement")+' →</button>';
       body.querySelector(".inner-next button").addEventListener("click",function(){ var n=firstOpen(); if(n<0){ checkModuleComplete(moduleId); summary(); } else show(n); });
       body.querySelector(".inner-next button").focus();
     });
@@ -287,9 +287,9 @@ function renderScreen(){
     +'<h2 id="screenTitle" tabindex="-1">'+esc(sc.t)+'</h2>'
     +'<div class="screen-body">'+sc.html+'</div>'
     +'<div class="mod-nav">'
-    +((k>0||i>0)?'<button type="button" class="btn secondary" id="backBtn">Back</button>':'<span></span>')
+    +((k>0||i>0)?'<button type="button" class="btn secondary" id="backBtn">← Back</button>':'<span></span>')
     +'<span class="gate-hint muted" id="gateHint" hidden>Answer to continue</span>'
-    +(nextLabel?'<button type="button" class="btn" id="nextBtn">'+nextLabel+'</button>':'<span></span>')
+    +(nextLabel?'<button type="button" class="btn" id="nextBtn">'+nextLabel+' →</button>':'<span></span>')
     +'</div>';
   $("moduleMain").innerHTML=html;
   if(sc.wire) sc.wire();
