@@ -37,10 +37,13 @@ function tutorPack(){
     L.push("## Module "+(i+1)+": "+m.title+" (about "+m.mins+" minutes)");
     L.push("Learners will be able to "+OUTCOMES[i].outcome+" Skills practised: "+OUTCOMES[i].skills.join(", ")+".");
     L.push("");
-    L.push("Screens after the introduction: "+r.screens.map(function(x){return x.t;}).join("; ")+"; then the quick check and 'Make it yours'.");
+    L.push("Screens after the introduction: "+r.screens.map(function(x){return x.t;}).join("; ")+"; then 'What you've learned', the quick check and 'Make it yours'.");
     L.push("");
     L.push("Written response for all levels: "+REFLECT_PROMPTS[m.id]);
     var lf=LEVEL_CONTENT[m.id].foundation;
+    L.push("");
+    L.push("### What you've learned (end-of-module review)");
+    moduleSummary(m.id,s).forEach(function(x){ L.push("- "+x); });
     L.push("");
     L.push("### By level");
     L.push("- Entry level to Level 2 sentence starters: "+lf.task);

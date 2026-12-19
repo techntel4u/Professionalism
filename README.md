@@ -10,7 +10,7 @@ The course shows one idea per screen, with Back and Next buttons.
 
 It opens on a welcome screen with a Start button. Learners then answer three set-up questions, one per screen: their name, their sector (there are 14) and their level.
 
-Each of the seven modules has about 15 to 18 short screens. A module starts with an introduction (and key words for Entry level to Level 2), then goes through its teaching points one at a time. Along the way there are scenario questions and sorting activities, which give feedback straight away. Each module ends with two quick-check questions, one written response called "Make it yours", and a "Module complete" screen with optional further reading. Level 3 and Level 4 to HND learners also get an optional stretch task. Learners can't move past a question until they've answered it.
+Each of the seven modules has about 15 to 18 short screens. A module starts with an introduction (and key words for Entry level to Level 2), then goes through its teaching points one at a time. Along the way there are scenario questions and sorting activities, which give feedback straight away. Each module ends with a 'What you've learned' review of the main points, two quick-check questions, one written response called "Make it yours", and a "Module complete" screen with optional further reading. Level 3 and Level 4 to HND learners also get an optional stretch task. Learners can't move past a question until they've answered it.
 
 The final check has 14 questions, shown one at a time, and the pass mark is 10. Anyone who doesn't pass is shown which modules to look at again, then retakes on a different set of questions.
 

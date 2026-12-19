@@ -221,6 +221,11 @@ function makeItYoursScreens(i){
   }
   return out;
 }
+function summaryScreen(i){
+  var id=MODULES[i].id, list=moduleSummary(id, sector());
+  return {t:"What you've learned", html:"<p>Here's a quick reminder of the main points from this module.</p><ul class='summary-list'>"
+    +list.map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("")+"</ul>"};
+}
 function completeScreen(i){
   var id=MODULES[i].id;
   return {t:"Module "+(i+1)+" complete", done:true, html:'<div id="completeArea"></div>', wire:function(){
@@ -250,7 +255,7 @@ function buildScreens(i){
   if(m.id==="final") return finalScreens();
   var r=RENDER[m.id]();
   RENDER_INTRO[i]=r.intro;
-  return [].concat(introScreens(i), r.screens, quickCheckScreens(i), makeItYoursScreens(i), [completeScreen(i)]);
+  return [].concat(introScreens(i), r.screens, [summaryScreen(i)], quickCheckScreens(i), makeItYoursScreens(i), [completeScreen(i)]);
 }
 
 /* ================= COURSE PLAYER ================= */

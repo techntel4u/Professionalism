@@ -408,3 +408,45 @@ var ACTIVITY_ANSWERS=[
  ["Online and honest: placement selfie with customers in the background (needs work); checking privacy settings (professional); sharing a password (needs work); using AI to plan, writing it yourself and saying so (professional); handing in AI-written work as your own (needs work); reporting a hazard (professional)."],
  ["Best interview answer: the Saturday-job STAR example. After the interview: a short thank-you email the same day."]
 ];
+
+/* End-of-module review: shown on the 'What you've learned' screen near the end of each module.
+   s is the learner's sector. */
+function moduleSummary(id, s){
+  var S={
+   m1:["Employers look for attitude as well as qualifications, because attitude is much harder to teach.",
+       "The five habits are being reliable, respectful, presentable, responsible and positive.",
+       "In "+s.label+", the standard that matters most is: "+s.trust,
+       "Small things like being on time, using people's names and owning up to mistakes are what build trust."],
+   m2:["Aim to arrive 10 minutes early, and know a backup route.",
+       "Get your uniform, kit and ID ready the night before.",
+       "If you're going to be late, phone your supervisor yourself, before you're due in, with a new arrival time.",
+       "If you're ill, use the absence procedure before the start time. A group chat or a message through a friend doesn't count.",
+       "When you're back, catch up on what you missed without waiting to be asked."],
+   m3:["Say hello properly, listen to the end and check you've understood.",
+       "When someone is upset: listen, acknowledge how they feel, do something about it and follow through.",
+       "A good email has a subject, a greeting, the message, the next step and your full name.",
+       "Keep in touch with "+s.people+" through work channels, never your personal number or social media.",
+       "Write notes and records as if the person they're about might read them."],
+   m4:["Your sector's standard is "+s.presentation+".",
+       "Dress and PPE rules are mostly about safety and hygiene, so follow them every time.",
+       "Body language and behaviour count as much as clothes.",
+       "If a dress rule clashes with your religion, culture or health, talk to your tutor.",
+       "Making fun of who someone is counts as harassment. Don't join in, check on the person and report it."],
+   m5:["Be easy to work with, share the credit and keep disagreements about the work.",
+       "With feedback: listen, ask a question, thank them, then act on it.",
+       "If a teammate is struggling, offer to help without showing them up.",
+       "Keep professional boundaries with "+s.people+": no personal social media, gifts or secrets.",
+       "If you're being bullied or you're struggling, tell your tutor early."],
+   m6:["Employers and placements look at social media, and posts can be found for years.",
+       "Never post about "+s.people+", with or without a photo.",
+       "Stop, think about who will see it and check it's yours to share before you post.",
+       "Never share your login, and be open about any AI use your course allows.",
+       "Report hazards and data mistakes straight away, and don't do tasks you haven't been trained for."],
+   m7:["Prepare by finding out about the organisation, planning your journey and getting two or three examples ready.",
+       "Arrive 10 minutes early, dressed a bit smarter than usual, with your phone off.",
+       "Answer 'Tell me about a time...' questions with STAR: Situation, Task, Action, Result.",
+       "Have two questions ready to ask at the end.",
+       "Send a short thank-you email the same day. If they miss the date they gave, one polite follow-up is fine."]
+  };
+  return S[id]||[];
+}
