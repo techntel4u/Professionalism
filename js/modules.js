@@ -53,14 +53,14 @@ RENDER.m1 = function(){
      one("Why attitude matters",
       para("Employers can teach you how to do the job.","Attitude is much harder to teach, so they look for it from the start.")),
      one("The five habits",
-      para("Employers judge professionalism on five habits. The next few screens take them one at a time."))],
+      para("Employers judge professionalism on five habits: being reliable, respectful, presentable, responsible and positive."))],
     points("Habit",[
      ["Reliable","You turn up on time and ready to work, and you do what you said you'd do."],
      ["Respectful","You're polite to everyone you deal with, whatever their job."],
      ["Presentable","Your clothes, language and workspace show you take the job seriously."],
-     ["Responsible","You own your mistakes, follow safety rules and keep private information private."],
-     ["Positive","You get stuck in, take feedback well and help the team."]]),
-    [one("In "+s.label, "<p>In your sector, this matters more than anything:</p>"+sectorBox("<p>"+esc(s.trust)+"</p>")),
+     ["Responsible","You own your mistakes and follow safety rules. You also keep private information private."],
+     ["Positive","You get stuck in and you take feedback well."]]),
+    [one("What matters most in "+s.label, sectorBox("<p>"+esc(s.trust)+"</p>",true)),
      classifyScreen("Try it: professional or not?","m1classify","Would an employer be happy with this? Tap your answer.",items,"m1")])
   };
 };
@@ -80,15 +80,15 @@ RENDER.m2 = function(){
   ];
   moduleRequirements.m2=[{id:"m2sc1",count:1},{id:"m2sc2",count:1}];
   return {
-   intro:"The thing employers complain about most is people who don't turn up, or turn up late, without letting anyone know. Everything else depends on being reliable.",
+   intro:"The thing employers complain about most is people who don't turn up, or turn up late, without letting anyone know.",
    screens:[].concat(
     points("Habit",[
      ["Be early","Aim to arrive 10 minutes before you start. If you plan to arrive exactly on time, one late bus makes you late."],
      ["Plan the journey","Know your route, a backup route and what time you need to leave. Try the journey before your first day."],
      ["Get ready the night before","Put your uniform, kit, ID and work by the door so you're not hunting for them at 8am."],
      ["Tell people early","If something goes wrong, phone ahead. People respect it when you're honest early."]]),
-    [one("Why it matters in "+s.label, sectorBox("<p>If you're late or off, "+esc(s.reliability)+".</p>")),
-     one("Things go wrong", para("Buses get cancelled, alarms don't go off and people get ill.","What matters is that you let people know early and make up the time.")),
+    [one("Why it matters in "+s.label, sectorBox("<p>If you're late or off, "+esc(s.reliability)+".</p>",true)),
+     one("Things go wrong", para("Buses get cancelled and people get ill. It happens to everyone.","Let people know as early as you can, and make up the time afterwards.")),
      one("When it happens to you", figure("assets/images/reliability.webp",
         "A learner at a bus stop in the early morning, on the phone while a bus pulls in",
         "If you phone ahead, people can plan around you.")),
@@ -115,12 +115,12 @@ RENDER.m3 = function(){
   ];
   moduleRequirements.m3=[{id:"m3listen",count:1},{id:"m3email",count:1}];
   return {
-   intro:"The way you talk to people, listen and write tells employers whether they can trust you. This module starts with talking and finishes with email.",
+   intro:"How you speak to people and how you write tells employers whether they can trust you. This module starts with talking and finishes with email.",
    screens:[].concat(
     points("Tip",[
      ["Say hello properly","'Good morning, I'm Alex from the college.' Look at them, smile and give your name."],
      ["Listen to the end","Let people finish. Then check you've got it: 'So you need it by Thursday. Is that right?'"],
-     ["Watch your language","No swearing, slang or gossip at work. If you wouldn't say it in an interview, don't say it on placement."],
+     ["Watch your language","Don't swear or gossip at work. If you wouldn't say it in an interview, don't say it on placement."],
      ["Ask if you're not sure","'Could you show me that once more?' is better than guessing."]]),
     [one("When someone is upset", "<p class='point-text'>Four steps work in most situations:</p><ol class='big-list'><li>Listen</li><li>Acknowledge how they feel</li><li>Do something about it</li><li>Follow through</li></ol>"),
      one("Listen to an example", audioCard("Listen","An unhappy customer","About 25 seconds. You can read the transcript instead.",
@@ -132,7 +132,7 @@ RENDER.m3 = function(){
        [["Subject","Short and clear."],["Greeting","'Dear Mrs Patel,'"],["Message","What's happened."],["Next step","What you'll do, and by when."],["Sign-off","Your full name and group."]])),
      one("Before you press send", para("Read it through first. Spelling mistakes make you look careless.","Reply within a working day, even if it's only 'Thanks, I'll get back to you by Friday.'")),
      scenarioScreen("Your call: which email?","m3email","You're off sick. Which email would you send your tutor?",email,"m3"),
-     one("Use work channels", para("Be friendly with "+esc(s.people)+", but keep in touch through work email and work phones.","Don't give out your personal number or your social media.")),
+     one("Use work channels", para("Be friendly with "+esc(s.served)+", but keep in touch through work email and work phones.","Don't give out your personal number or your social media.")),
      one("Write records carefully", sectorBox("<p>Stick to the facts in notes and handovers. Write them as if the person they're about might read them one day.</p>"))])
   };
 };
@@ -152,13 +152,13 @@ RENDER.m4 = function(){
   return {
    intro:"People decide what they think of you within seconds, before you've said anything.",
    screens:[].concat(
-    [one("Your sector's standard", sectorBox("<p>"+esc(s.presentation)+".</p>")+"<p>Not sure about something? Ask your tutor before your first practical day.</p>"),
+    [one("What to wear in "+s.label, sectorBox("<p>"+esc(s.presentation)+".</p>",true)+"<p>Not sure about something? Ask your tutor before your first practical day.</p>"),
      one("Before you walk in", "<ul class='check-visual'><li>Uniform clean and complete</li><li>Safety kit worn properly</li><li>Hair, nails and hygiene</li><li>ID badge on show</li><li>Phone away</li></ul>")],
     points("Point",[
      ["Body language","Look at people, stand or sit up straight and keep your phone away. Look interested in what's going on."],
-     ["Behaviour","No swearing, shouting or messing about. On placement, the person watching might be your future employer."],
+     ["Behaviour","Don't swear or mess about. On placement, the person watching might be your future employer."],
      ["Look after the place","Treat tools and equipment as if you'd paid for them, and own up if you break something."]]),
-    [one("Be yourself", para("Being professional has nothing to do with expensive clothes, your accent or your hairstyle.","If a dress rule clashes with your religion, culture or health, talk to your tutor. Adjustments can be made.")),
+    [one("Be yourself", para("Being professional has nothing to do with expensive clothes, your accent or your hairstyle.","If a dress rule clashes with your religion, culture or health, talk to your tutor. The college and employers can often find a way round it.")),
      one("Treat everyone fairly", para("'Banter' that makes fun of someone's accent, religion, disability or name is harassment.","It's against the law as well as against college and workplace rules.")),
      one("If you see it happen",flowDiagram("What to do","",[["Don't join in","Say something calmly if it's safe to."],["Check on them","Ask the person if they're OK."],["Report it","Tell your tutor or supervisor."]])),
      classifyScreen("Try it: spot the professional","m4classify","Would this impress an employer?",items,"m4")])
@@ -195,12 +195,12 @@ RENDER.m5 = function(){
         "While you're "+esc(s.task)+", your supervisor tells you your work isn't good enough, in front of other people. What do you do?",fb,"m5"),
      scenarioScreen("Your call: a teammate is struggling","m5team",
         "You're ahead on a team task. A teammate is behind and starting to panic. What do you do?",team,"m5"),
-     one("Know where the lines are", para("Being professional also means knowing your boundaries and when to ask for help. The next four screens cover what you need to know."))],
+     one("Know where the lines are", para("Being professional also means knowing your boundaries, and knowing when to ask for help."))],
     points("Know this",[
-     ["Boundaries","Keep things professional with "+esc(s.people)+". That means no personal social media, no gifts and no secrets. If you're not sure, ask your supervisor."],
+     ["Boundaries","Keep things professional with "+esc(s.served)+". Don't connect with them on personal social media or accept gifts, and never agree to keep a secret for them. If you're not sure, ask your supervisor."],
      ["Bullying","Repeated put-downs, or being left out on purpose, is bullying, whatever people call it. Write down what happened and tell your tutor."],
      ["Wellbeing","If you're stressed or struggling, tell your tutor early. Help works best before things get bad."],
-     ["Your rights","You have the right to safe conditions, breaks and fair treatment, and to raise concerns."]]))
+     ["Your rights","You have the right to be treated fairly and to work safely. You can raise a concern without getting into trouble for it."]]))
   };
 };
 
@@ -217,15 +217,15 @@ RENDER.m6 = function(){
   ];
   moduleRequirements.m6=[{id:"m6classify",count:items.length}];
   return {
-   intro:"What you post and put your name to stays with you. Integrity means doing the right thing when nobody's watching.",
+   intro:"What you post online can still be found years later. This module covers social media, honesty and keeping people and information safe.",
    screens:[
     one("Your digital footprint", figure("assets/images/digital-footprint.webp",
         "A learner with a phone next to a padlock, with footprints trailing behind them",
         "People can find posts and photos long after you've shared them.")),
-    one("Who's looking?", para("Employers, placements and universities look at social media.","People have lost jobs over abusive or mocking posts.")),
-    one("The golden rule", para("Never post about "+esc(s.people)+".","That includes photos, stories and anything you think is funny.")),
+    one("Who's looking?", para("Employers and placements look at social media before they take people on.","People have lost jobs over posts that mocked or abused someone.")),
+    one("Don't post about the people you serve", para("Never post about "+esc(s.served)+".","That includes funny stories, even without a photo.")),
     one("Stop before you post",flowDiagram("Four quick checks","",[["Stop","Don't post when you're angry or to get a laugh at someone's expense."],["Think","Who could see this?"],["Own","Is it yours to share?"],["Post","Only if it passes all three."]])),
-    one("Integrity", para("Integrity means being honest even when it costs you something. You own up to mistakes, record results truthfully and speak up.")+sectorBox("<p>"+esc(s.trust)+"</p>")),
+    one("Integrity", para("Integrity means being honest even when it costs you something, like owning up to a mistake or recording a result you'd rather not.")+sectorBox("<p>"+esc(s.trust)+"</p>")),
     classifyScreen("Try it: online and honest?","m6classify","Would an employer be happy with this?",items,"m6")
    ].concat(points("Staying safe",[
      ["Safety","Follow your training and report hazards straight away. Don't do a task you haven't been trained for."],
@@ -257,7 +257,7 @@ RENDER.m7 = function(){
     points("Step",[
      ["Prepare","Find out about the organisation, read the job advert again and plan your journey."],
      ["First impressions","Arrive 10 minutes early, dressed a bit smarter than usual. Smile, and switch your phone off."],
-     ["Use examples","Answer with short, true stories. The next screen shows you how."],
+     ["Use examples","Answer with short, true stories. STAR helps you do this."],
      ["Ask questions","Have two ready, like 'What training would I get?'"],
      ["Follow up","Send a short thank-you email the same day."]]),
     [one("STAR answers",flowDiagram("For 'Tell me about a time when...' questions","",[["Situation","What was happening?"],["Task","What did you need to do?"],["Action","What did you do?"],["Result","What happened in the end?"]])),
@@ -266,6 +266,6 @@ RENDER.m7 = function(){
         "<p><strong>Interviewer:</strong> Tell me about a time you worked well in a team.</p><p><strong>Candidate:</strong> In my Saturday job, we were short-staffed on a busy morning. My task was to keep customers served on time. I reorganised the rota board and covered two stations. As a result, customers were served on time, and my manager asked me to train the next starter. Situation, task, action, result.</p>")),
      scenarioScreen("Your call: answer the question","m7star","'Tell me about a time you worked well in a team.' Which answer is best?",star,"m7"),
      scenarioScreen("Your call: after the interview","m7follow","The interview went well. What do you do next?",follow,"m7"),
-     one("Interviews in "+s.label, "<p>Expect a question about this:</p>"+sectorBox("<p>"+esc(s.trust)+"</p>")+"<p>Have one STAR example ready that shows you already do it.</p>")])
+     one("Interviews in "+s.label, "<p>Expect a question about this:</p>"+sectorBox("<p>"+esc(s.trust)+"</p>",true)+"<p>Have one STAR example ready that shows you already do it.</p>")])
   };
 };

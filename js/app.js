@@ -29,7 +29,7 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){retu
 function sector(){ return SECTORS.filter(function(s){return s.id===state.sector;})[0]; }
 function levelLabel(){ var l=LEVELS.filter(function(x){return x.id===state.level;})[0]; return l?l.label:""; }
 function levelTask(id){ return (LEVEL_CONTENT[id]||{})[state.level] || (LEVEL_CONTENT[id]||{}).foundation; }
-function sectorBox(html){ return '<div class="sector-box"><b>In '+esc(sector().label)+':</b>'+html+'</div>'; }
+function sectorBox(html,noLabel){ return '<div class="sector-box">'+(noLabel?'':'<b>In '+esc(sector().label)+':</b>')+html+'</div>'; }
 function figure(src,alt,caption){
   return '<figure class="figure"><img src="'+src+'" width="1280" height="720" loading="lazy" alt="'+esc(alt)+'">'
     +'<figcaption>'+caption+'</figcaption></figure>';
@@ -216,14 +216,14 @@ function makeItYoursScreens(i){
   if(state.level!=="foundation" && t){
     out.push({t:"Stretch yourself (optional)", html:'<p class="point-text">'+esc(t.task)+'</p>'
       +'<textarea data-stretch="'+id+'" aria-label="Your stretch answer" placeholder="Optional…">'+esc(state.stretch[id]||"")+'</textarea>'
-      +'<p class="muted">This is optional. Skip it if you like.</p>',
+      +'<p class="muted">You can skip this if you want to.</p>',
       wire:function(){ var el=document.querySelector("[data-stretch]"); el.addEventListener("input",function(){ state.stretch[id]=el.value; saveProgress(); }); }});
   }
   return out;
 }
 function summaryScreen(i){
   var id=MODULES[i].id, list=moduleSummary(id, sector());
-  return {t:"What you've learned", html:"<p>Here's a quick reminder of the main points from this module.</p><ul class='summary-list'>"
+  return {t:"What you've learned", html:"<ul class='summary-list'>"
     +list.map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("")+"</ul>"};
 }
 function completeScreen(i){
