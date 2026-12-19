@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Check a certificate | Professionalism Programme | City of Wolverhampton College</title>
+<link rel="stylesheet" href="css/styles.css?v=20261219j" />
+</head>
+<body>
+<div class="wrap">
+<main class="panel verify-page">
+  <img class="verify-logo" src="assets/images/cowc-logo.png" alt="City of Wolverhampton College" width="120" height="118">
+  <h1>Check a certificate</h1>
+  <p>Enter the credential ID from a Professionalism Programme certificate or badge to check that it is genuine.</p>
+  <form id="verifyForm" class="verify-form" autocomplete="off">
+    <label class="f" for="credId">Credential ID</label>
+    <div class="verify-row">
+      <input type="text" id="credId" placeholder="CWC-PP-XXXXXX" spellcheck="false" autocapitalize="characters" maxlength="20">
+      <button type="submit" class="btn">Check</button>
+    </div>
+  </form>
+  <div id="verifyResult" role="status" aria-live="polite"></div>
+  <p class="muted small-print">This page only confirms a certificate. It doesn't show any other information about the learner. Questions: Business Learning Technology team, blt@wolvcoll.ac.uk.</p>
+</main>
+<footer class="page">Professionalism Programme. City of Wolverhampton College. <a href="index.html">Go to the course</a></footer>
+</div>
+<script src="js/config.js?v=20261219j"></script>
+<script>
+"use strict";
+(function(){
+  var CFG = window.COURSE_CONFIG || {}, form = document.getElementById("verifyForm"), input = document.getElementById("credId"),
+      out = document.getElementById("verifyResult");
+  function esc(t){ return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  function show(cls, html){ out.className = "verify-result " + cls; out.innerHTML = html; }
+  function fmt(iso){ var d = new Date(iso+"T12:00:00"); return isNaN(d) ? esc(iso) : d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}); }
+  function check(id){
+    id = (id||"").trim().toUpperCase();
+    if(!/^CWC-PP-[A-Z2-9]{6}$/.test(id)){ show("warn","<b>That doesn't look like a credential ID.</b> It should look like CWC-PP-7K3F9Q."); return; }
+    if(!CFG.credentialEndpoint){ show("warn","<b>Online checking isn't switched on yet.</b> Please contact the college to check this certificate."); return; }
+    show("", "Checking…");
+    fetch(CFG.credentialEndpoint + "?action=verify&id=" + encodeURIComponent(id))
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if(d && d.valid){
+          show("good", '<p class="vr-head">✓ Genuine certificate</p>'
+            + '<p><b>' + esc(d.name) + '</b> completed the <b>Professionalism Programme</b> at City of Wolverhampton College'
+            + (d.sector ? ', in ' + esc(d.sector) : '') + ', on ' + fmt(d.completed) + '.</p>'
+            + '<p class="muted">Credential ID ' + esc(id) + '</p>');
+        } else {
+          show("bad", "<b>We couldn't find that credential ID.</b> Check it has been typed correctly, or contact the college.");
+        }
+      })
+      .catch(function(){ show("warn", "<b>We couldn't check right now.</b> Please try again later."); });
+  }
+  form.addEventListener("submit", function(e){ e.preventDefault(); history.replaceState(null, "", "?id=" + encodeURIComponent(input.value.trim().toUpperCase())); check(input.value); });
+  var q = new URLSearchParams(location.search).get("id");
+  if(q){ input.value = q.toUpperCase(); check(q); }
+})();
+</script>
+</body>
+</html>

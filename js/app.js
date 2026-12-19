@@ -3,7 +3,8 @@
 function freshState(){
   return {sector:null, level:null, name:"", email:"", personCode:"", current:0, pos:{}, done:{}, picks:{},
     reflections:{}, stretch:{}, pledges:[], quizScore:null, quizAnswers:{}, quizAttempts:0,
-    quizForm:0, qcDone:{}, selfStart:{}, selfEnd:{}};
+    quizForm:0, qcDone:{}, selfStart:{}, selfEnd:{},
+    readAloud:false, completedOn:"", completedISO:"", credentialId:"", credentialSent:false};
 }
 var state = freshState();
 var SAVE_BASE = "professionalism-programme-v4";
@@ -460,7 +461,9 @@ function renderCertificate(){
   }
   state.done.final=true; saveProgress(); updateProgress();
   var s=sector();
-  if(!state.completedOn){ state.completedOn=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}); saveProgress(); }
+  if(!state.completedOn){ var now=new Date(); state.completedOn=now.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}); state.completedISO=now.toISOString().slice(0,10); }
+  if(window.Badge) Badge.ensureCredential();
+  saveProgress();
   var today=state.completedOn;
   var name=state.name||"";
   area.innerHTML='<p class="lead">Congratulations. You have completed the Professionalism Programme.</p>'
@@ -478,7 +481,7 @@ function renderCertificate(){
     +'<div class="cf-sign"><div class="cf-val">'+today+'</div><div class="cf-line"></div><div class="cf-lab">Date</div></div>'
     +'<div class="cf-seal"><div><b>Passed</b><span>Final check</span><span>'+state.quizScore+' / 14</span></div></div>'
     +'<div class="cf-sign"><div class="cf-val">&nbsp;</div><div class="cf-line"></div><div class="cf-lab">Tutor signature</div></div>'
-    +'</div></div></div>'
+    +'</div>'+(state.credentialId?'<div class="cf-id">Credential ID '+esc(state.credentialId)+'</div>':'')+'</div></div>'
     +'<div class="summary-print"><h3>How I rated myself</h3><ul>'
     +SELF_HABITS.map(function(h,i){return '<li>'+esc(h.split(":")[0])+': '+RATE_LABELS[state.selfStart[i]]+' at the start, '+RATE_LABELS[state.selfEnd[i]].toLowerCase()+' at the end'+'</li>';}).join("")
     +'</ul><h3>What I wrote</h3>'
@@ -486,11 +489,13 @@ function renderCertificate(){
       var r=(state.reflections[m.id]||"").trim();
       return '<div class="sum-item"><b>Module '+(i+1)+': '+esc(m.title)+'</b><p>'+(r?esc(r).replace(/\n/g,"<br>"):'<span class="muted">Nothing written</span>')+'</p></div>';
     }).join("")+'</div></div>'
+    +'<div id="sharePanel"></div>'
     +(name?'':'<label class="f">Add your name to the certificate<input type="text" id="certName" autocomplete="name" placeholder="Your full name"></label>')
     +'<div class="final-actions"><button type="button" class="btn amber" id="printBtn">Print or save as PDF</button></div>'
     +'<p class="muted">Show your certificate to your tutor. Keep your three commitments somewhere you will see them, and look back at them at half-term.</p>';
   if($("certName")) $("certName").addEventListener("change",function(){ state.name=this.value.trim(); saveProgress(); renderCertificate(); updateProgress(); });
   $("printBtn").addEventListener("click",function(){ window.print(); });
+  if(window.Badge) Badge.renderShare($("sharePanel"));
 }
 
 /* ================= GOOGLE SIGN-IN ================= */
