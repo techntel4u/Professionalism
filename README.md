@@ -16,7 +16,23 @@ The final check has 14 questions, shown one at a time, and the pass mark is 10. 
 
 The certificate appears on screen with a "Print or save as PDF" button. The printout includes the learner's self-ratings and written responses, so tutors can keep it as evidence.
 
-Learners don't download anything and don't need a login. Progress saves in their browser. The whole course takes about 80 minutes.
+Learners don't download anything. Progress saves in their browser. The whole course takes about 80 minutes.
+
+## Google sign-in
+
+Learners sign in with their college Google account on the first set-up screen, then type their person code. Their name comes from Google. Progress is saved separately for each account, so learners sharing a computer don't see each other's work. The certificate shows the person code and the college email address.
+
+Sign-in stays switched off until two values are added to `js/config.js`. Until then, the course asks learners to type their name instead.
+
+To switch it on:
+
+1. In Google Cloud Console, using the college's Google Workspace, create a project.
+2. Set up the OAuth consent screen. Choose Internal so only college accounts can use it.
+3. Go to Credentials, create an OAuth client ID of type "Web application", and add `https://techntel4u.github.io` as an authorised JavaScript origin.
+4. Put the client ID in `googleClientId` in `js/config.js`.
+5. Put the college's student Google domain (without the @) in `allowedDomain`. Anyone signing in with a different account is asked to use their college one.
+
+Sign-in confirms who the learner is on their own device. Saved progress stays in the browser, so it isn't a central record. Completion records can be added later by sending results to a Google Form.
 
 ## For tutors
 
@@ -30,6 +46,7 @@ The top of the guide lists the local details learners are told to ask you for: h
 index.html          the course
 tutor.html          the tutor guide
 css/styles.css      styling for screen, dark mode and print
+js/config.js        Google sign-in settings (client ID and college domain)
 js/data.js          sectors, levels, module list, written-response prompts, level tasks,
                     quick checks, final-check sets A and B, commitments, links, video scripts
 js/modules.js       the screens for each module, in order

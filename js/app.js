@@ -1,26 +1,38 @@
 "use strict";
 /* ================= STATE AND SAVING ================= */
 function freshState(){
-  return {sector:null, level:null, name:"", current:0, pos:{}, done:{}, picks:{},
+  return {sector:null, level:null, name:"", email:"", personCode:"", current:0, pos:{}, done:{}, picks:{},
     reflections:{}, stretch:{}, pledges:[], quizScore:null, quizAnswers:{}, quizAttempts:0,
     quizForm:0, qcDone:{}, selfStart:{}, selfEnd:{}};
 }
 var state = freshState();
-var SAVE_KEY = "professionalism-programme-v4";
+var SAVE_BASE = "professionalism-programme-v4";
+/* Google sign-in is on when a client ID is set in js/config.js. */
+var GOOGLE_MODE = !!(window.COURSE_CONFIG && COURSE_CONFIG.googleClientId);
+/* Each signed-in account gets its own saved progress, so shared computers don't mix learners up. */
+function saveKey(email){ email=(email===undefined?state.email:email)||""; return email ? SAVE_BASE+":"+email.toLowerCase() : SAVE_BASE; }
 function saveProgress(){
-  try{ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }catch(e){}
+  if(GOOGLE_MODE && !state.email) return;
+  try{ localStorage.setItem(saveKey(), JSON.stringify(state)); }catch(e){}
 }
-function loadProgress(){
+function loadProgress(email){
+  state=freshState();
   try{
-    var raw=localStorage.getItem(SAVE_KEY); if(!raw) return;
+    var raw=localStorage.getItem(saveKey(email)); if(!raw) return false;
     var d=JSON.parse(raw), f=freshState();
     Object.keys(f).forEach(function(k){ if(d[k]!==undefined && d[k]!==null) state[k]=d[k]; });
-  }catch(e){}
+    return true;
+  }catch(e){ return false; }
 }
+function hasStarted(){
+  return !!(state.sector && state.level && (Object.keys(state.done).length>0 || Object.keys(state.pos).some(function(k){return state.pos[k]>0;}) || state.current>0));
+}
+/* Start again: wipe this learner's progress but keep who they are. */
 function clearProgress(){
-  try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
-  state=freshState();
-  showWelcome();
+  var keep={name:state.name,email:state.email,personCode:state.personCode};
+  try{ localStorage.removeItem(saveKey()); }catch(e){}
+  state=freshState(); state.name=keep.name; state.email=keep.email; state.personCode=keep.personCode;
+  saveProgress();
 }
 
 /* ================= SMALL HELPERS ================= */
@@ -445,7 +457,7 @@ function renderCertificate(){
     +'<div class="cert-kicker">City of Wolverhampton College</div><h3>Certificate of Completion</h3>'
     +'<p class="muted" style="margin:0">Professionalism Programme</p>'
     +'<div class="cert-name">'+(name?esc(name):'<span class="muted">Your name</span>')+'</div>'
-    +'<p class="cert-meta">'+esc(s.label)+' · '+esc(levelLabel())+'<br>Final check: '+state.quizScore+' out of 14 · '+today+'</p>'
+    +'<p class="cert-meta">'+(state.personCode?'Person code: '+esc(state.personCode)+(state.email?' · '+esc(state.email):'')+'<br>':'')+esc(s.label)+' · '+esc(levelLabel())+'<br>Final check: '+state.quizScore+' out of 14 · '+today+'</p>'
     +'<p style="margin:16px 0 4px"><strong>My three commitments</strong></p><ul>'
     +state.pledges.map(function(i){return '<li>'+esc(PLEDGES[i])+'</li>';}).join("")+'</ul></div>'
     +'<div class="summary-print"><h3>How I rated myself</h3><ul>'
@@ -462,16 +474,91 @@ function renderCertificate(){
   $("printBtn").addEventListener("click",function(){ window.print(); });
 }
 
+/* ================= GOOGLE SIGN-IN ================= */
+function decodeJwt(token){
+  try{
+    var part=token.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");
+    while(part.length%4) part+="=";
+    return JSON.parse(decodeURIComponent(Array.prototype.map.call(atob(part),function(c){
+      return "%"+("00"+c.charCodeAt(0).toString(16)).slice(-2); }).join("")));
+  }catch(e){ return null; }
+}
+function onGoogleSignIn(resp){
+  var p=decodeJwt(resp && resp.credential), msg=$("signInMsg");
+  if(!p || !p.email){ msg.textContent="Sign-in didn't work. Please try again."; msg.hidden=false; return; }
+  var dom=(COURSE_CONFIG.allowedDomain||"").toLowerCase().replace(/^@/,"");
+  var email=String(p.email).toLowerCase();
+  if(dom && (p.hd||"").toLowerCase()!==dom && email.slice(-(dom.length+1))!=="@"+dom){
+    msg.textContent="Please sign in with your college Google account (ending @"+dom+").";
+    msg.hidden=false;
+    if(window.google && google.accounts) google.accounts.id.disableAutoSelect();
+    return;
+  }
+  msg.hidden=true;
+  loadProgress(email);
+  state.email=email;
+  if(!state.name) state.name=p.name||"";
+  saveProgress();
+  showSignedIn();
+}
+function showSignedIn(){
+  var signed=!!state.email;
+  $("googleBlock").hidden=signed;
+  $("signedInBlock").hidden=!signed;
+  $("detailsBlock").hidden=!signed;
+  $("nameBlock").hidden=true;
+  if(signed){
+    $("whoName").textContent=state.name||state.email;
+    $("whoEmail").textContent=state.name?"("+state.email+")":"";
+    $("personCode").value=state.personCode||"";
+  }
+  var resume=signed && hasStarted();
+  $("resumeHere").hidden=!resume;
+  if(resume){
+    var doneCount=MODULES.slice(0,7).filter(function(m){return state.done[m.id];}).length;
+    $("resumeHereText").innerHTML="<b>Welcome back"+(state.name?", "+esc(state.name.split(" ")[0]):"")+".</b> You've done "+doneCount+" of 7 modules.";
+    $("detailsBlock").hidden=true;
+  }
+  $("sideSignOut").hidden=!signed;
+  refreshStart();
+  $("wiz1Next").hidden=resume;
+}
+function signOut(){
+  if(window.google && google.accounts) google.accounts.id.disableAutoSelect();
+  state=freshState();
+  showWelcome();
+}
+function setUpGoogle(){
+  $("wiz1Title").textContent="Sign in";
+  $("googleBlock").hidden=false; $("detailsBlock").hidden=true; $("signedInBlock").hidden=true;
+  var sc=document.createElement("script");
+  sc.src="https://accounts.google.com/gsi/client"; sc.async=true; sc.defer=true;
+  sc.onload=function(){
+    var opts={client_id:COURSE_CONFIG.googleClientId, callback:onGoogleSignIn, auto_select:false, cancel_on_tap_outside:true};
+    if(COURSE_CONFIG.allowedDomain) opts.hd=COURSE_CONFIG.allowedDomain.replace(/^@/,"");
+    google.accounts.id.initialize(opts);
+    google.accounts.id.renderButton($("gsiButton"),{theme:"filled_blue",size:"large",shape:"pill",text:"signin_with",width:280});
+  };
+  sc.onerror=function(){
+    var msg=$("signInMsg");
+    msg.textContent="Google sign-in couldn't load. Check your internet connection and refresh the page.";
+    msg.hidden=false;
+  };
+  document.head.appendChild(sc);
+}
+
 /* ================= WELCOME (one step at a time) ================= */
 function wizTo(n){
   for(var i=0;i<4;i++) $("wiz"+i).hidden=(i!==n);
   window.scrollTo({top:0,left:0,behavior:"instant"});
   var h=$("wiz"+n).querySelector("h1,h2"); if(h){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
-  if(n===1) $("learnerName").focus();
+  if(n===1){ if(!GOOGLE_MODE) $("learnerName").focus(); else if(state.email && !$("detailsBlock").hidden) $("personCode").focus(); }
 }
 function showWelcome(){
   $("course").hidden=true; $("welcome").hidden=false;
   $("learnerName").value=state.name||"";
+  $("personCode").value=state.personCode||"";
+  if(GOOGLE_MODE) showSignedIn();
   $("sectorGrid").innerHTML=SECTORS.map(function(s){
     return '<button type="button" class="sector" data-sector="'+s.id+'" aria-pressed="'+(state.sector===s.id)+'">'
       +'<span class="mono">'+s.mono+'</span><span><b>'+esc(s.label)+'</b><span>'+esc(s.sub)+'</span></span></button>';
@@ -479,8 +566,7 @@ function showWelcome(){
   $("levelGrid").innerHTML=LEVELS.map(function(l){
     return '<button type="button" class="level" data-level="'+l.id+'" aria-pressed="'+(state.level===l.id)+'"><b>'+esc(l.label)+'</b><span>'+esc(l.sub)+'</span></button>';
   }).join("");
-  var started=Object.keys(state.done).length>0 || Object.keys(state.pos).some(function(k){return state.pos[k]>0;}) || state.current>0;
-  var canResume=!!(state.sector && state.level && started);
+  var canResume=!GOOGLE_MODE && hasStarted();
   $("resumeBanner").hidden=!canResume; $("freshStart").hidden=canResume;
   if(canResume){
     var doneCount=MODULES.slice(0,7).filter(function(m){return state.done[m.id];}).length;
@@ -489,6 +575,8 @@ function showWelcome(){
   refreshStart(); wizTo(0);
 }
 function refreshStart(){
+  var who=GOOGLE_MODE ? !!state.email : true;
+  $("wiz1Next").disabled=!(who && (state.personCode||"").trim());
   $("sectorNext").disabled=!state.sector;
   $("startBtn").disabled=!(state.sector && state.level);
 }
@@ -497,13 +585,19 @@ function startCourse(){
   buildNav(); showModule(state.current||0);
 }
 function init(){
-  loadProgress();
+  if(GOOGLE_MODE) setUpGoogle(); else loadProgress();
   $("beginBtn").addEventListener("click",function(){ wizTo(1); });
   $("welcome").addEventListener("click",function(e){
     var b=e.target.closest("[data-wiz]"); if(!b || b.disabled) return;
     wizTo(parseInt(b.getAttribute("data-wiz"),10));
   });
-  $("learnerName").addEventListener("keydown",function(e){ if(e.key==="Enter") wizTo(2); });
+  $("learnerName").addEventListener("keydown",function(e){ if(e.key==="Enter") $("personCode").focus(); });
+  $("personCode").addEventListener("input",function(){ state.personCode=this.value.trim(); saveProgress(); refreshStart(); });
+  $("personCode").addEventListener("keydown",function(e){ if(e.key==="Enter" && !$("wiz1Next").disabled) wizTo(2); });
+  $("signOutBtn").addEventListener("click",signOut);
+  $("sideSignOut").addEventListener("click",function(){ saveProgress(); signOut(); });
+  $("resumeHereBtn").addEventListener("click",startCourse);
+  $("restartHereBtn").addEventListener("click",function(){ clearProgress(); showSignedIn(); wizTo(1); });
   $("sectorGrid").addEventListener("click",function(e){
     var b=e.target.closest("[data-sector]"); if(!b) return;
     state.sector=b.getAttribute("data-sector");
@@ -519,7 +613,7 @@ function init(){
   $("learnerName").addEventListener("input",function(){ state.name=this.value.trim(); saveProgress(); });
   $("startBtn").addEventListener("click",startCourse);
   $("resumeBtn").addEventListener("click",startCourse);
-  $("resumeClear").addEventListener("click",clearProgress);
+  $("resumeClear").addEventListener("click",function(){ clearProgress(); showWelcome(); });
   $("changeBtn").addEventListener("click",function(){ saveProgress(); showWelcome(); wizTo(2); });
   $("navList").addEventListener("click",function(e){
     var b=e.target.closest("[data-nav]"); if(!b) return;

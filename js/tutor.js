@@ -30,7 +30,7 @@ function tutorPack(){
   L.push("");
   L.push("The certificate appears once all seven modules are complete, the final check is passed, both self-ratings are done and three commitments are chosen. Learners print it or save it as a PDF. The printout also includes their self-ratings and written responses, so you can keep it as evidence.");
   L.push("");
-  L.push("There's no login and nothing is sent to Moodle or any other college system. The certificate shows that a learner completed this college programme. It isn't an external qualification. The skills names follow the Skills Builder Universal Framework, but Skills Builder and Skills England haven't endorsed the course.");
+  L.push("When Google sign-in is switched on, learners sign in with their college Google account and enter their person code, and both appear on the certificate. Nothing is sent to Moodle or any other college system. The certificate shows that a learner completed this college programme. It isn't an external qualification. The skills names follow the Skills Builder Universal Framework, but Skills Builder and Skills England haven't endorsed the course.");
   MODULES.slice(0,7).forEach(function(m,i){
     var r=RENDER[m.id]();
     L.push("");
