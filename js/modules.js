@@ -1,343 +1,271 @@
 "use strict";
 /* ================= MODULE CONTENT =================
-   Each RENDER.mX returns:
-     intro   – the opening paragraph (shown on the first screen with the module aims)
-     screens – short screens shown one at a time, in teaching order:
-               learn → see an example → try it
-   The course player adds two screens to the end of every module automatically:
-   "Check your learning" (quick check) and "Make it yours" (one written response).
-   moduleRequirements lists the activities a learner must answer to complete the module. */
+   Bite-sized: every screen holds ONE idea, ONE picture, or ONE activity.
+   Each RENDER.mX returns { intro, screens }.
+   Screen fields: t (title), html, wire (optional), gate (optional: Next stays hidden until it returns true),
+                  act (optional: activity id, used to send learners back to it).
+   The player adds to every module: Introduction, Key words (Entry–Level 2),
+   two quick-check screens, Make it yours, Stretch yourself (Level 3+), and Module complete.
+   points(kicker, list) turns [[title, text], ...] into one screen per point. */
 var RENDER = {};
+
+function points(kicker, list){
+  return list.map(function(p,i){
+    return {t:p[0], html:'<div class="point"><span class="point-k">'+esc(kicker)+' '+(i+1)+' of '+list.length+'</span>'
+      +'<p class="point-text">'+p[1]+'</p></div>'};
+  });
+}
+function one(t, html, extra){ var s={t:t, html:html}; if(extra) Object.keys(extra).forEach(function(k){ s[k]=extra[k]; }); return s; }
+function classifyScreen(t, id, intro, items, moduleId){
+  return {t:t, act:id, html:classifyActivity(id,intro,items),
+    wire:function(){ wireClassify(id,items,moduleId); },
+    gate:function(){ return Object.keys(state.picks[id]||{}).length>=items.length; }};
+}
+function scenarioScreen(t, id, situation, options, moduleId){
+  return {t:t, act:id, html:scenarioActivity(id,situation,options),
+    wire:function(){ wireScenario(id,options,moduleId); },
+    gate:function(){ return typeof state.picks[id]==="number"; }};
+}
 
 /* ---- Module 1 ---- */
 RENDER.m1 = function(){
   var s=sector();
   var items=[
-   {text:"Arriving ten minutes early, kit ready, so you can start on time.",pro:true,why:"Employers call this 'ready to work'. Starting on time protects everyone else’s schedule too."},
-   {text:"Checking your phone while a customer, patient or client is talking to you.",pro:false,why:"It tells the other person they don’t matter. Phones away when you’re with people — every sector, no exceptions."},
-   {text:"Admitting a mistake straight away and asking how to put it right.",pro:true,why:"Honesty builds trust fast. Hiding a mistake almost always makes it bigger and more expensive."},
-   {text:"Doing the bare minimum and watching the clock until home time.",pro:false,why:"Employers notice effort. People who look for the next useful job get the references, placements and promotions."},
-   {text:"Greeting people politely, using their name where you can.",pro:true,why:"Small courtesies are how trust starts — especially with "+s.people+"."},
-   {text:"Complaining about your tutor, manager or workplace on social media.",pro:false,why:"Screenshots travel. Employers check, and one post can cost you a placement or a job."},
-   {text:"Asking a question when you don’t understand, instead of guessing.",pro:true,why:"Asking is a strength, not a weakness. Guessing in "+s.workplaces+" can be unsafe or costly."},
-   {text:"Leaving a shared workspace untidy for the next person.",pro:false,why:"Professionalism includes what you leave behind. Clear up, restock, hand over properly."}
+   {text:"Arriving ten minutes early, kit ready, so you can start on time.",pro:true,why:"Employers call this ‘ready to work’."},
+   {text:"Checking your phone while a customer is talking to you.",pro:false,why:"It tells them they don’t matter. Phone away when you’re with people."},
+   {text:"Admitting a mistake straight away and asking how to put it right.",pro:true,why:"Honesty builds trust. Hidden mistakes grow."},
+   {text:"Doing the bare minimum and watching the clock.",pro:false,why:"Employers notice effort — and remember it when they write references."},
+   {text:"Greeting people politely, using their name.",pro:true,why:"Small courtesies are how trust starts."},
+   {text:"Complaining about your placement on social media.",pro:false,why:"Screenshots travel. Employers check."},
+   {text:"Asking a question when you don’t understand.",pro:true,why:"Asking is a strength. Guessing can be unsafe."},
+   {text:"Leaving a shared workspace untidy.",pro:false,why:"Professionalism includes what you leave behind."}
   ];
   moduleRequirements.m1=[{id:"m1classify",count:items.length}];
   return {
-   intro:"When employers talk about the people they want to hire, they rarely start with grades. They start with <strong>professionalism</strong> — the everyday habits that make someone reliable, trustworthy and good to work with. None of it is talent. It is behaviour you can practise from day one.",
-   screens:[
-    {t:"Before you start: rate yourself",
-     html:'<p>Thirty seconds, and be honest — nobody else sees this. You will rate yourself again at the end to see how far you have come.</p><div id="selfStartBox"></div>',
-     wire:function(){ wireSelfRating("selfStartBox","selfStart",null); }},
-    {t:"Why it matters",
-     html:'<div class="quote">The main challenge employers report when hiring 16 to 24-year-olds is a perceived lack of soft skills and work readiness — named by 41% of employers surveyed.<footer>— <a href="https://www.gov.uk/government/publications/employer-views-on-hiring-young-people-survey-report/employer-views-on-hiring-young-people-survey-report" target="_blank" rel="noopener noreferrer">Employer views on hiring young people</a>, IFF Research for the Department for Work and Pensions, 2026</footer></div>'
-      +'<p>“Soft skills and work readiness” is what this course is about. The good news is that employers can teach you the technical side of a job. What they cannot easily teach is attitude — so they look for it from the start.</p>'
-      +flowDiagram("How professionalism pays off","Each step makes the next one possible.",
-       [["Everyday behaviour","Turn up prepared, greet people well, own mistakes."],
-        ["Trust","Tutors, supervisors and customers learn they can rely on you."],
-        ["Opportunities","Better placements, references, responsibilities and interviews."],
-        ["Reputation","Your name means quality — and you carry it into every job."]])},
-    {t:"The five habits",
-     html:'<p>Employers judge professionalism on five everyday habits. Everything else in this course builds on them.</p>'
-      +'<div class="key-grid">'
-      +'<div class="key-card"><b>1 · Reliable</b><p>You turn up, on time, prepared — and you do what you said you would do.</p></div>'
-      +'<div class="key-card"><b>2 · Respectful</b><p>You treat everyone — customers, colleagues, cleaners, managers — with courtesy.</p></div>'
-      +'<div class="key-card"><b>3 · Presentable</b><p>Your dress, language and workspace show you take the role seriously.</p></div>'
-      +'<div class="key-card"><b>4 · Responsible</b><p>You own your mistakes, follow safety rules and protect confidential information.</p></div>'
-      +'<div class="key-card"><b>5 · Positive</b><p>You bring energy, accept feedback and help the team succeed.</p></div>'
-      +'</div>'},
-    {t:"In "+s.label,
-     html:'<p>You are likely to work in '+esc(s.workplaces)+', with '+esc(s.people)+'. All five habits matter there — but one standard matters above everything:</p>'
-      +sectorBox('<p><strong>'+esc(s.trust)+'</strong></p>')
-      +'<p>You will see this standard again in later modules, because it runs through everything you do at work.</p>'},
-    {t:"Try it: professional or not?",
-     html:classifyActivity("m1classify","Professional — or needs work?","Judge each behaviour as an employer would. Tap your answer to see the feedback.",items),
-     wire:function(){ wireClassify("m1classify",items,"m1"); }}
-   ]};
+   intro:"Employers rarely start with grades. They start with <strong>professionalism</strong> — everyday habits you can practise from day one.",
+   screens:[].concat(
+    [one("Before you start: rate yourself",
+      '<p>Be honest — nobody else sees this. You’ll do it again at the end.</p><div id="selfStartBox"></div>',
+      {act:"selfStart", wire:function(){ wireSelfRating("selfStartBox","selfStart",refreshGate); }, gate:function(){ return selfComplete(state.selfStart); }}),
+     one("What employers say",
+      '<div class="big-stat"><span>41%</span><p>of employers say the biggest problem when hiring young people is a lack of <strong>soft skills and work readiness</strong>.</p></div>'
+      +'<p class="source">Source: <a href="https://www.gov.uk/government/publications/employer-views-on-hiring-young-people-survey-report/employer-views-on-hiring-young-people-survey-report" target="_blank" rel="noopener noreferrer">Employer views on hiring young people</a>, DWP, 2026</p>'),
+     one("Why attitude matters",
+      '<p class="point-text">Employers can teach you the technical side of a job.</p><p class="point-text">What they can’t easily teach is <strong>attitude</strong> — so they look for it from day one.</p>'),
+     one("The five habits",
+      '<p class="point-text">Employers judge professionalism on <strong>five habits</strong>. The next five screens show one each.</p>')],
+    points("Habit",[
+     ["Reliable","You turn up on time, prepared — and you do what you said you would."],
+     ["Respectful","You treat everyone with courtesy: customers, colleagues, cleaners and managers."],
+     ["Presentable","Your dress, language and workspace show you take the job seriously."],
+     ["Responsible","You own your mistakes, follow safety rules and keep private information private."],
+     ["Positive","You bring energy, accept feedback and help the team."]]),
+    [one("In "+s.label, '<p>The standard that matters most:</p>'+sectorBox('<p><strong>'+esc(s.trust)+'</strong></p>')),
+     classifyScreen("Try it: professional or not?","m1classify","Is this professional? Tap your answer.",items,"m1")])
+  };
 };
 
 /* ---- Module 2 ---- */
 RENDER.m2 = function(){
   var s=sector();
   var sc1=[
-   {text:"Say nothing and hope nobody notices. Arrive when you arrive.",best:false,why:"Silence is the worst option. People are left guessing, cover can’t be arranged, and it looks like you don’t care."},
-   {text:"Phone ahead as soon as you know, explain briefly, give your new arrival time and apologise.",best:true,why:"Early, honest communication turns a problem into a manageable delay. This is what professionals do — every time."},
-   {text:"Send a message to a friend and ask them to pass it on if they remember.",best:false,why:"Messages get lost. Contact your tutor or supervisor directly, through the proper channel, yourself."}
+   {text:"Say nothing and arrive when you arrive.",best:false,why:"Silence leaves people guessing and looks like you don’t care."},
+   {text:"Phone ahead now, explain briefly, give your new arrival time and apologise.",best:true,why:"Early, honest communication turns a problem into a small delay."},
+   {text:"Ask a friend to pass on a message.",best:false,why:"Messages get lost. Contact your supervisor yourself."}
   ];
   var sc2=[
-   {text:"Stay in bed, say nothing, and explain next time you come in.",best:false,why:"An unexplained absence triggers worry, cover problems and formal absence procedures. It damages trust quickly."},
-   {text:"Follow the absence procedure: phone in before the start time, give a reason and an expected return date.",best:true,why:"Exactly right. Every college course and employer has a reporting procedure — using it properly is professionalism in action."},
-   {text:"Post in the group chat that you’re not coming in.",best:false,why:"A group chat is not the official channel. Your tutor or manager may never see it, so officially you simply didn’t turn up."}
+   {text:"Go back to sleep and explain next time.",best:false,why:"An unexplained absence causes worry and cover problems."},
+   {text:"Follow the absence procedure: report it before the start time, with a reason and when you expect to be back.",best:true,why:"Using the proper procedure is professionalism in action."},
+   {text:"Post in the group chat.",best:false,why:"A group chat isn’t the official route — your tutor may never see it."}
   ];
   moduleRequirements.m2=[{id:"m2sc1",count:1},{id:"m2sc2",count:1}];
   return {
-   intro:"Ask any employer for their number-one frustration and you will hear the same answer: <strong>people who don’t turn up, or turn up late, without warning</strong>. Reliability is the foundation everything else stands on.",
-   screens:[
-    {t:"What reliable looks like",
-     html:'<div class="key-grid">'
-      +'<div class="key-card"><b>Be early, not just on time</b><p>Aim to arrive 10 minutes before the start. “On time” leaves no room for a late bus.</p></div>'
-      +'<div class="key-card"><b>Plan the journey</b><p>Know your route, your backup route, and what time you must leave. Try it before day one.</p></div>'
-      +'<div class="key-card"><b>Prepare the night before</b><p>Uniform, kit, ID and work ready by the door — not hunted for at 8am.</p></div>'
-      +'<div class="key-card"><b>Communicate early</b><p>If something goes wrong, phone ahead. Early honesty is always respected.</p></div>'
-      +'</div>'
-      +sectorBox('<p>If you are late or absent, the knock-on effect is real: '+esc(s.reliability)+'.</p>')},
-    {t:"Your daily routine",
-     html:flowDiagram("The same routine, every college and placement day","",
-       [["Night before","Uniform, kit, ID and work ready by the door."],
-        ["Leave early","Aim to arrive 10 minutes early, with a backup route."],
-        ["Arrive ready","Settled, equipped and able to start on time."],
-        ["If delayed","Phone ahead, explain briefly, give a new time, apologise."]])
-      +'<p>Life happens — buses break down, children get ill, alarms fail. Professionals are not people who never have problems. They are people who <strong>communicate early, apologise briefly, and make up the time or work</strong>.</p>'},
-    {t:"When things go wrong",
-     html:figure("assets/images/reliability.webp",
-        "Illustration of a learner at a bus stop in the early morning, phoning ahead while a bus approaches and other learners walk towards college",
-        "<b>Phoning ahead is the professional move.</b> A delay explained early is a problem people can plan around. Silence is what damages trust.")
-      +scenarioActivity("m2sc1","Your bus is cancelled",
-        "It’s your first placement week. You’re due in at 9am for "+esc(s.task)+", and your bus has just been cancelled. The next one gets you there at 9:25. What do you do?",sc1),
-     wire:function(){ wireScenario("m2sc1",sc1,"m2"); }},
-    {t:"When you’re ill",
-     html:scenarioActivity("m2sc2","You’re genuinely unwell",
-        "You wake up ill on a college day and know you can’t attend. You feel rough and just want to go back to sleep. What’s the professional move?",sc2)
-      +'<div class="scenario"><p><strong>Find out your college’s absence route now, before you need it.</strong> Ask your tutor for the phone number or app, the deadline for reporting, and who to contact if you are on placement.</p></div>',
-     wire:function(){ wireScenario("m2sc2",sc2,"m2"); }}
-   ]};
+   intro:"Employers’ number-one frustration: <strong>people who don’t turn up, or turn up late, without warning</strong>. Reliability is the foundation for everything else.",
+   screens:[].concat(
+    points("Reliable habit",[
+     ["Be early, not just on time","Aim to arrive <strong>10 minutes early</strong>. “On time” leaves no room for a late bus."],
+     ["Plan the journey","Know your route, a backup route, and what time you must leave. Try it before day one."],
+     ["Prepare the night before","Uniform, kit, ID and work ready by the door — not hunted for at 8am."],
+     ["Communicate early","If something goes wrong, <strong>phone ahead</strong>. Early honesty is always respected."]]),
+    [one("Why it matters in "+s.label, sectorBox('<p>If you’re late or absent: '+esc(s.reliability)+'.</p>')),
+     one("Life happens", '<p class="point-text">Buses break down. Alarms fail. People get ill.</p><p class="point-text">Professionals aren’t people who never have problems. They <strong>tell people early</strong> and <strong>make up the time</strong>.</p>'),
+     one("When things go wrong", figure("assets/images/reliability.webp",
+        "A learner at a bus stop in the early morning, phoning ahead while a bus approaches",
+        "<b>Phoning ahead</b> turns a delay into something people can plan around.")),
+     scenarioScreen("Your call: the bus is cancelled","m2sc1",
+        "You’re due in at 9am for "+esc(s.task)+". Your bus is cancelled. The next one gets you there at 9:25. What do you do?",sc1,"m2"),
+     scenarioScreen("Your call: you’re ill","m2sc2",
+        "You wake up ill on a college day and can’t go in. What’s the professional move?",sc2,"m2"),
+     one("Find out now", '<div class="tip"><b>Ask your tutor this week:</b><ul><li>How do I report an absence — phone or app?</li><li>By what time?</li><li>Who do I tell if I’m on placement?</li></ul></div>')])
+  };
 };
 
 /* ---- Module 3 ---- */
 RENDER.m3 = function(){
   var s=sector();
-  var listenOptions=[
-   {text:"Interrupt and explain your side before they finish.",best:false,why:"Interrupting escalates. People calm down when they feel heard — let them finish first."},
-   {text:"Listen fully, stay calm, acknowledge the problem, explain what you’ll do to fix it, and follow through.",best:true,why:"Listen, acknowledge, act, follow through. That sequence calms almost any difficult conversation."},
-   {text:"Avoid them for the rest of the day and hope it blows over.",best:false,why:"Avoidance lets small problems grow. Deal with issues early and politely."}
+  var listen=[
+   {text:"Interrupt and explain your side.",best:false,why:"Interrupting makes it worse. Let them finish first."},
+   {text:"Listen, stay calm, say sorry they’ve been kept waiting, and explain what you’ll do.",best:true,why:"Listen, acknowledge, act, follow through."},
+   {text:"Avoid them until it blows over.",best:false,why:"Avoiding problems lets them grow."}
   ];
-  var emailOptions=[
-   {text:"“hi, cant come in today soz, will catch up l8r”",best:false,why:"Text-speak, no greeting, no name, no detail. Your tutor can’t tell who it’s from or when you’ll return."},
-   {text:"“Dear Mrs Patel, I am writing to let you know I am unwell today and will not be in for the 9am session. I have checked the work online and will complete it by Friday. Kind regards, Alex Morgan (Level 2 Group B)”",best:true,why:"Greeting, what has happened, what you will do and by when, and your full name and group. Your tutor can act on it straight away."},
-   {text:"“I won’t be in. Family stuff. Back soon.”",best:false,why:"Too vague. No greeting, no name, no return date — it creates questions instead of answering them."}
+  var email=[
+   {text:"“hi cant come in today soz will catch up l8r”",best:false,why:"No greeting, no name, text-speak."},
+   {text:"“Dear Mrs Patel, I’m unwell today and will miss the 9am session. I’ll catch up on the work by Friday. Kind regards, Alex Morgan, Level 2 Group B”",best:true,why:"Greeting, what’s happened, next step, full name and group."},
+   {text:"“Won’t be in. Family stuff. Back soon.”",best:false,why:"Too vague — no name, no return date."}
   ];
   moduleRequirements.m3=[{id:"m3listen",count:1},{id:"m3email",count:1}];
   return {
-   intro:"How you greet people, listen, handle a difficult moment and write an email tells employers whether they can trust you in front of "+esc(s.people)+". This module covers talking first, then writing.",
-   screens:[
-    {t:"Talking: the basics",
-     html:'<div class="key-grid">'
-      +'<div class="key-card"><b>Greet and introduce</b><p>“Good morning, I’m Alex from the college.” Eye contact, a smile, your name — five seconds.</p></div>'
-      +'<div class="key-card"><b>Listen properly</b><p>Let people finish. Then check: “So you need it by Thursday — is that right?”</p></div>'
-      +'<div class="key-card"><b>Watch your language</b><p>No swearing, slang or gossip with customers or managers. If you wouldn’t say it in an interview, don’t say it at work.</p></div>'
-      +'<div class="key-card"><b>Ask, don’t assume</b><p>“Could you show me that once more?” beats guessing.</p></div>'
-      +'</div>'},
-    {t:"Listen: a difficult conversation",
-     html:'<p>When someone is upset, four moves work in almost every situation: <strong>listen, acknowledge, act, follow through</strong>. Listen for them in this short clip.</p>'
-      +audioCard("Listen","A frustrated customer, handled well",
-        "About 25 seconds. You can read the transcript instead — it counts just the same.",
-        "assets/audio/difficult-conversation.mp3","Audio dialogue: a frustrated customer and a learner responding professionally",
-        "<p><strong>Customer:</strong> I have been waiting twenty minutes, and nobody has told me what is happening. This is not good enough.</p><p><strong>Learner:</strong> I am sorry you have been kept waiting, and I understand your frustration. Let me check exactly what is happening now. I will come back to you in five minutes with an update, even if the answer has not changed.</p><p><strong>Customer:</strong> Thank you. I just need to know where I stand.</p>")},
-    {t:"Your call: someone is upset",
-     html:scenarioActivity("m3listen","A difficult conversation",
-        "One of "+esc(s.people)+" is unhappy and raising their voice about a delay that wasn’t your fault. What do you do?",listenOptions),
-     wire:function(){ wireScenario("m3listen",listenOptions,"m3"); }},
-    {t:"Writing: a professional email",
-     html:'<p>An email is often an employer’s first impression of you. A good one has five parts, in this order:</p>'
-      +flowDiagram("The five parts of a professional email","",
-       [["Subject line","Short and specific: what this is about."],
-        ["Greeting","“Dear Mrs Patel,” — polite and named."],
-        ["Message","What has happened, in short paragraphs."],
-        ["Next step","What you will do, and by when."],
-        ["Sign-off","“Kind regards,” then your full name and group."]])
-      +'<p>Read it through before you send it — mistakes suggest carelessness. Reply within one working day, even if only to say “Thanks, I’ll confirm by Friday.”</p>'},
-    {t:"Your call: which email?",
-     html:scenarioActivity("m3email","Which email would you send?",
-        "You need to email your tutor to say you are off sick today. Which is the professional choice?",emailOptions),
-     wire:function(){ wireScenario("m3email",emailOptions,"m3"); }},
-    {t:"Records and the right channels",
-     html:sectorBox('<p>Notes, handovers, logs and messages must be accurate and factual — written as if the person they describe might read them, because one day they might.</p>')
-      +'<p>Be warm with '+esc(s.people)+', but keep contact on official channels: work email, work phone, the booking system. Don’t share your personal number or social media.</p>'
-      +'<div class="compare"><div class="do"><h4>✓ Do</h4><ul><li>Greet people by name</li><li>Listen to the end, then check you understood</li><li>Use a clear subject line and your full name</li><li>Reply within one working day</li></ul></div>'
-      +'<div class="dont"><h4>✕ Don’t</h4><ul><li>Check your phone while someone is talking</li><li>Use text-speak or slang with customers or managers</li><li>Send an email with no greeting, name or next step</li><li>Give out your personal number or social media</li></ul></div></div>'}
-   ]};
+   intro:"How you greet people, listen and write tells employers whether they can trust you. First talking, then writing.",
+   screens:[].concat(
+    points("Talking tip",[
+     ["Greet and introduce yourself","“Good morning, I’m Alex from the college.” Eye contact, a smile, your name."],
+     ["Listen properly","Let people finish. Then check: “So you need it by Thursday — is that right?”"],
+     ["Watch your language","No swearing, slang or gossip at work. If you wouldn’t say it in an interview, don’t say it."],
+     ["Ask, don’t guess","“Could you show me that once more?” is always better than guessing."]]),
+    [one("When someone is upset",'<p class="point-text">Four moves work almost every time:</p><ol class="big-list"><li>Listen</li><li>Acknowledge</li><li>Act</li><li>Follow through</li></ol>'),
+     one("Listen to an example", audioCard("Listen","A frustrated customer, handled well","25 seconds. Or read the transcript.",
+        "assets/audio/difficult-conversation.mp3","Audio: a frustrated customer and a learner responding professionally",
+        "<p><strong>Customer:</strong> I have been waiting twenty minutes, and nobody has told me what is happening.</p><p><strong>Learner:</strong> I’m sorry you’ve been kept waiting. Let me check now. I’ll come back to you in five minutes with an update.</p><p><strong>Customer:</strong> Thank you. I just need to know where I stand.</p>")),
+     scenarioScreen("Your call: someone is upset","m3listen",
+        "Someone is raising their voice about a delay that wasn’t your fault. What do you do?",listen,"m3"),
+     one("Writing an email",flowDiagram("A good email has five parts","",
+       [["Subject","Short and specific."],["Greeting","“Dear Mrs Patel,”"],["Message","What’s happened."],["Next step","What you’ll do, by when."],["Sign-off","Your full name and group."]])),
+     one("Before you press send",'<p class="point-text"><strong>Read it through.</strong> Mistakes look careless.</p><p class="point-text"><strong>Reply within one working day</strong> — even just “Thanks, I’ll confirm by Friday.”</p>'),
+     scenarioScreen("Your call: which email?","m3email","You’re off sick. Which email would you send your tutor?",email,"m3"),
+     one("Keep it on work channels",'<p class="point-text">Be friendly with '+esc(s.people)+' — but use work email and work phones.</p><p class="point-text">Don’t share your personal number or social media.</p>'),
+     one("Write records carefully",sectorBox('<p>Notes and handovers must be factual — written as if the person might read them one day.</p>'))])
+  };
 };
 
 /* ---- Module 4 ---- */
 RENDER.m4 = function(){
   var s=sector();
   var items=[
-   {text:"Wearing the correct uniform or dress code, clean and complete, every day.",pro:true,why:"Uniform and dress codes exist for safety, hygiene and trust. Wearing yours properly says you belong and you care."},
-   {text:"Wearing trainers, jewellery or loose clothing that the dress code or safety rules ban.",pro:false,why:"Rules about footwear, jewellery and clothing are usually about safety or hygiene — not fashion. Follow them exactly."},
-   {text:"Strong perfume or an unwashed uniform “because it’s only college”.",pro:false,why:"Personal hygiene is part of presentation. Colleagues and customers notice — and remember."},
-   {text:"Standing up to greet a visitor and showing them where to go.",pro:true,why:"Body language speaks first. Open posture, eye contact and a welcome make people trust you and your organisation."},
-   {text:"Slouching, yawning, sighing loudly or rolling your eyes when given a task.",pro:false,why:"Your face and posture are part of your communication. Negative body language undermines even good work."},
-   {text:"Keeping your workspace, tools and shared areas clean and organised.",pro:true,why:"A tidy workspace is safer, quicker to work in, and shows respect for the next person."}
+   {text:"Wearing the correct uniform, clean and complete.",pro:true,why:"Dress codes exist for safety, hygiene and trust."},
+   {text:"Wearing banned trainers or jewellery “just today”.",pro:false,why:"These rules are usually about safety. Follow them exactly."},
+   {text:"An unwashed uniform “because it’s only college”.",pro:false,why:"Hygiene is part of presentation. People notice."},
+   {text:"Standing up to greet a visitor.",pro:true,why:"Body language speaks before you do."},
+   {text:"Sighing and rolling your eyes when given a task.",pro:false,why:"Negative body language undermines good work."},
+   {text:"Keeping your tools and workspace tidy.",pro:true,why:"Safer, quicker, and respectful to the next person."}
   ];
   moduleRequirements.m4=[{id:"m4classify",count:items.length}];
   return {
-   intro:"People form an impression of you in seconds — before you have said a word. In "+esc(s.workplaces)+", how you present yourself is part of the job.",
-   screens:[
-    {t:"Your sector’s standard",
-     html:sectorBox('<p><strong>'+esc(s.presentation)+'.</strong></p>')
-      +'<p>Not sure about anything? Check your course handbook or ask your tutor <em>before</em> your first practical or placement day — never guess.</p>'
-      +'<div class="diagram"><h3>Before you walk in: a quick check</h3>'
-      +'<ul class="check-visual"><li><b>Uniform or dress code</b> — clean, complete, correct</li><li><b>PPE and safety kit</b> — right equipment, worn properly</li><li><b>Hair, nails, hygiene</b> — tidy and right for your sector</li><li><b>ID badge</b> — visible where required</li><li><b>Phone</b> — away or on silent</li><li><b>Workspace and tools</b> — clean and ready</li></ul></div>'},
-    {t:"More than clothes",
-     html:'<div class="key-grid">'
-      +'<div class="key-card"><b>Body language</b><p>Eye contact, upright posture, phone away. Look interested — it soon becomes real.</p></div>'
-      +'<div class="key-card"><b>Conduct</b><p>No swearing, shouting, horseplay or gossip. On placement, a future employer is watching.</p></div>'
-      +'<div class="key-card"><b>Respect the space</b><p>Treat equipment, vehicles, tools and buildings as if you paid for them. Report damage honestly.</p></div>'
-      +'</div>'
-      +'<p><strong>A note on fairness:</strong> professionalism is not about expensive clothes, accents, hairstyles or hiding who you are. It is about meeting your sector’s standard for safety, hygiene and respect. If a dress rule clashes with a religious, cultural or medical need, talk to your tutor — colleges and employers make reasonable adjustments.</p>'},
-    {t:"Respect for everyone",
-     html:'<p>Professional conduct means treating everyone fairly, whatever their age, disability, race, religion or belief, sex, sexual orientation, gender identity, pregnancy or background.</p>'
-      +'<p>“Banter” that targets who someone is — mocking an accent, a faith, a disability or a name — is harassment, not humour. It is against the law as well as unprofessional.</p>'
-      +'<div class="key-grid"><div class="key-card"><b>If you see it</b><p>Don’t join in. Challenge it calmly if it is safe to do so.</p></div>'
-      +'<div class="key-card"><b>Support the person</b><p>Check they are OK. A few words make a real difference.</p></div>'
-      +'<div class="key-card"><b>Report it</b><p>Tell your tutor, supervisor or the college safeguarding team.</p></div></div>'},
-    {t:"Try it: spot the professional",
-     html:classifyActivity("m4classify","Spot the professional","Which of these would impress an employer in "+esc(s.label)+", and which need work?",items),
-     wire:function(){ wireClassify("m4classify",items,"m4"); }}
-   ]};
+   intro:"People form an impression of you in seconds — before you’ve said a word.",
+   screens:[].concat(
+    [one("Your sector’s standard", sectorBox('<p><strong>'+esc(s.presentation)+'.</strong></p>')+'<p>Not sure? Ask your tutor <em>before</em> your first practical day.</p>'),
+     one("Before you walk in",'<ul class="check-visual"><li>Uniform — clean and complete</li><li>Safety kit — worn properly</li><li>Hair, nails, hygiene</li><li>ID badge visible</li><li>Phone away</li></ul>')],
+    points("Beyond clothes",[
+     ["Body language","Eye contact, sit or stand up straight, phone away. Look interested."],
+     ["Conduct","No swearing, shouting or messing about. On placement, a future employer is watching."],
+     ["Respect the space","Treat tools and equipment as if you paid for them. Report damage honestly."]]),
+    [one("It’s not about hiding who you are",'<p class="point-text">Professionalism isn’t about expensive clothes, accents or hairstyles.</p><p class="point-text">If a dress rule clashes with your faith, culture or health, <strong>talk to your tutor</strong>. Adjustments can be made.</p>'),
+     one("Respect for everyone",'<p class="point-text">“Banter” that mocks someone’s accent, faith, disability or name is <strong>harassment</strong>, not humour.</p>'),
+     one("If you see it",flowDiagram("Three things to do","",[["Don’t join in","Challenge it calmly if it’s safe."],["Support them","Check the person is OK."],["Report it","Tell your tutor or supervisor."]])),
+     classifyScreen("Try it: spot the professional","m4classify","Would this impress an employer?",items,"m4")])
+  };
 };
 
 /* ---- Module 5 ---- */
 RENDER.m5 = function(){
   var s=sector();
   var fb=[
-   {text:"Argue back, list everything that wasn’t your fault, and go quiet for the rest of the day.",best:false,why:"Defensiveness stops you learning and makes managers reluctant to help you improve."},
-   {text:"Listen, ask a clarifying question, thank them, and agree what you’ll do differently next time.",best:true,why:"This is how professionals grow. Feedback is free coaching — the people who use it progress fastest."},
-   {text:"Nod along, then ignore it and do it your way anyway.",best:false,why:"Pretending to accept feedback destroys trust when the same mistake happens again."}
+   {text:"Argue back and list why it wasn’t your fault.",best:false,why:"Being defensive stops you learning."},
+   {text:"Listen, ask a question, thank them, and agree what you’ll change.",best:true,why:"Feedback is free coaching."},
+   {text:"Nod, then ignore it.",best:false,why:"When the same mistake happens again, trust is gone."}
   ];
   var team=[
-   {text:"Finish your part early, then sit on your phone while they struggle.",best:false,why:"“Not my job” is the fastest way to become someone nobody wants on their team."},
-   {text:"Offer help, share what you know, and check the whole task is on track — not just your bit.",best:true,why:"Employers promote team players. Helping others succeed gets noticed by the people who decide your future."},
-   {text:"Take over their work completely and tell the tutor they couldn’t cope.",best:false,why:"Helping doesn’t mean showing someone up. Support a teammate — don’t humiliate them."}
+   {text:"Sit on your phone — you’ve done your bit.",best:false,why:"“Not my job” makes you someone nobody wants on their team."},
+   {text:"Offer to help and check the whole task is on track.",best:true,why:"Team players get noticed — and promoted."},
+   {text:"Take over and tell the tutor they couldn’t cope.",best:false,why:"Help, don’t humiliate."}
   ];
   moduleRequirements.m5=[{id:"m5fb",count:1},{id:"m5team",count:1}];
   return {
-   intro:"Almost no job is done alone. In "+esc(s.workplaces)+" you will be part of a team from your first day — and how you treat colleagues and handle feedback will shape your reputation faster than your technical skill.",
-   screens:[
-    {t:"Being good to work with",
-     html:'<div class="key-grid">'
-      +'<div class="key-card"><b>Be easy to work with</b><p>Reliable, polite, willing. Say yes to reasonable tasks; ask if unsure.</p></div>'
-      +'<div class="key-card"><b>Share the credit</b><p>“We did it” builds teams. “I did it” builds resentment.</p></div>'
-      +'<div class="key-card"><b>Disagree well</b><p>Challenge ideas, not people. Stay calm and find the way forward together.</p></div>'
-      +'<div class="key-card"><b>Bring solutions</b><p>When plans change or things go wrong: “Here’s the problem, and here’s what I suggest.”</p></div>'
-      +'</div>'},
-    {t:"Using feedback",
-     html:figure("assets/images/feedback-teamwork.webp",
-        "Illustration of a diverse team in a workshop: a supervisor giving kind feedback while a learner takes notes and teammates listen",
-        "<b>Feedback is free coaching.</b> Listening, noting it down and acting on it is how professionals grow fastest.")
-      +flowDiagram("Use these steps every time someone corrects your work","",
-       [["Listen","Let them finish. Don’t argue or explain yet."],
-        ["Clarify","Ask one question so you know exactly what to change."],
-        ["Thank","They are investing time in you."],
-        ["Act","Do it differently next time — and show them."]])},
-    {t:"Your call: feedback in front of others",
-     html:scenarioActivity("m5fb","Your supervisor gives you feedback",
-        "Midway through "+esc(s.task)+", your supervisor says your work isn’t up to standard and shows you where it went wrong — in front of others. What do you do?",fb),
-     wire:function(){ wireScenario("m5fb",fb,"m5"); }},
-    {t:"Your call: a teammate is struggling",
-     html:scenarioActivity("m5team","A teammate is struggling",
-        "You’re ahead on your part of a team task. A teammate is behind and starting to panic. What’s the professional move?",team),
-     wire:function(){ wireScenario("m5team",team,"m5"); }},
-    {t:"When things get hard",
-     html:'<p>Being professional also means knowing where the lines are — and when to ask for help.</p><div class="key-grid">'
-      +'<div class="key-card"><b>Boundaries</b><p>Keep relationships with '+esc(s.people)+' professional: no personal social media, no gifts or loans, no secrets, no meeting outside work. If unsure, ask your supervisor.</p></div>'
-      +'<div class="key-card"><b>Bullying and harassment</b><p>Repeated humiliation, exclusion or threats are never “just banter”. Keep a record (dates, words, witnesses) and tell your tutor or manager.</p></div>'
-      +'<div class="key-card"><b>Wellbeing</b><p>If workload, stress or something at home is affecting you, tell your tutor early. Support works best before things reach crisis point.</p></div>'
-      +'<div class="key-card"><b>Your rights</b><p>Safe working conditions, breaks, fair treatment, and the right to raise concerns without being punished for it.</p></div>'
-      +'</div>'}
-   ]};
+   intro:"Almost no job is done alone. How you treat your team — and handle feedback — shapes your reputation fast.",
+   screens:[].concat(
+    points("Team tip",[
+     ["Be easy to work with","Reliable, polite and willing. Say yes to reasonable tasks."],
+     ["Share the credit","“We did it” builds teams. “I did it” builds resentment."],
+     ["Disagree well","Challenge ideas, not people. Stay calm."],
+     ["Bring solutions","“Here’s the problem — and here’s what I suggest.”"]]),
+    [one("Feedback is free coaching", figure("assets/images/feedback-teamwork.webp",
+        "A supervisor giving feedback while a learner takes notes and teammates listen",
+        "The people who use feedback improve fastest.")),
+     one("What to do with feedback",flowDiagram("Four steps","",[["Listen","Don’t argue yet."],["Ask","One question to check."],["Thank","They’re helping you."],["Act","Show the change next time."]])),
+     scenarioScreen("Your call: feedback in front of others","m5fb",
+        "During "+esc(s.task)+", your supervisor says your work isn’t up to standard — in front of others. What do you do?",fb,"m5"),
+     scenarioScreen("Your call: a teammate is struggling","m5team",
+        "You’re ahead on a team task. A teammate is behind and panicking. What do you do?",team,"m5"),
+     one("Knowing where the lines are",'<p class="point-text">Being professional also means knowing your <strong>boundaries</strong> — and when to ask for help. Four things to know.</p>')],
+    points("Know this",[
+     ["Boundaries","Keep it professional with "+esc(s.people)+": no personal social media, gifts or secrets. Unsure? Ask your supervisor."],
+     ["Bullying","Repeated put-downs or exclusion are never “just banter”. Note what happened and tell your tutor."],
+     ["Wellbeing","Stressed or struggling? Tell your tutor <strong>early</strong>. Help works best before things get bad."],
+     ["Your rights","Safe conditions, breaks, fair treatment — and the right to raise concerns."]]))
+  };
 };
 
 /* ---- Module 6 ---- */
 RENDER.m6 = function(){
   var s=sector();
   var items=[
-   {text:"Posting a selfie at your placement with customers, patients, children or clients visible behind you.",pro:false,why:"That’s a confidentiality and safeguarding breach in most sectors — and a fast route to losing your placement."},
-   {text:"Checking your privacy settings and asking “would I want an employer to see this?” before posting.",pro:true,why:"Employers and placement providers do look. A thoughtful online presence protects your future."},
-   {text:"Sharing your college or work password with a friend “just this once”.",pro:false,why:"Anything done under your login is your responsibility. Passwords are never shared."},
-   {text:"Using AI to help plan and check your work, then writing it in your own words and declaring it as your course requires.",pro:true,why:"Used honestly and openly, digital tools are a professional skill."},
-   {text:"Copying a teammate’s work, or handing in AI-generated work as your own.",pro:false,why:"That’s academic misconduct at college and dishonesty at work. It can end a course or a career."},
-   {text:"Reporting a safety hazard or a concern through the proper channel, even when it’s awkward.",pro:true,why:"Speaking up protects people. Professionals don’t look the other way."}
+   {text:"A placement selfie with customers visible behind you.",pro:false,why:"A confidentiality breach — it can end a placement."},
+   {text:"Checking your privacy settings before you post.",pro:true,why:"Employers look. Protect your future."},
+   {text:"Sharing your password with a friend “just once”.",pro:false,why:"Anything done with your login is your responsibility."},
+   {text:"Using AI to plan, then writing in your own words and saying you used it.",pro:true,why:"Honest, open use is a skill."},
+   {text:"Handing in AI-written work as your own.",pro:false,why:"That’s cheating — it can end a course."},
+   {text:"Reporting a hazard, even when it’s awkward.",pro:true,why:"Speaking up protects people."}
   ];
   moduleRequirements.m6=[{id:"m6classify",count:items.length}];
   return {
-   intro:"Professionalism doesn’t stop at the college gates. What you post, share and put your name to follows you — and integrity means doing the right thing even when nobody is watching.",
+   intro:"What you post and put your name to follows you. Integrity means doing the right thing even when nobody is watching.",
    screens:[
-    {t:"Your digital footprint",
-     html:figure("assets/images/digital-footprint.webp",
-        "Illustration of a learner with a smartphone beside a glowing shield and padlock, with footprints and location pins trailing behind",
-        "<b>Your footprint trails behind you.</b> Posts, photos and locations can be found long after you share them.")
-      +'<p>Employers, placement providers and universities look at public social media. Posts that are abusive, discriminatory, or that mock your college, employer or the people you serve will cost you opportunities.</p>'
-      +'<p><strong>Never post anything about '+esc(s.people)+'</strong> — no photos, no stories, no “funny” anecdotes. In '+esc(s.label)+' that breaks trust, and often the law.</p>'},
-    {t:"S.T.O.P. before you post",
-     html:flowDiagram("Four checks, ten seconds","",
-       [["S — Stop","Pause. Don’t post in anger, in a hurry, or for a joke at someone’s expense."],
-        ["T — Think who sees it","Employers and the people you serve may find it."],
-        ["O — Is it yours to share?","No clients, patients, children, records or colleagues without permission."],
-        ["P — Post, or don’t","If any check fails, don’t post."]])},
-    {t:"Integrity",
-     html:'<p>Integrity is honesty when it costs you something: owning a mistake, recording results truthfully, refusing to sign for work you didn’t do, and speaking up about unsafe practice. It is built — or damaged — in small moments.</p>'
-      +sectorBox('<p><strong>'+esc(s.trust)+'</strong></p>')},
-    {t:"Try it: online and honest?",
-     html:classifyActivity("m6classify","Online and honest — or not?","Judge each action as a future employer would.",items),
-     wire:function(){ wireClassify("m6classify",items,"m6"); }},
-    {t:"Keeping people and information safe",
-     html:'<div class="key-grid">'
-      +'<div class="key-card"><b>Safety</b><p>Follow your training, use PPE properly, and report hazards and near misses straight away. Never do a task you haven’t been trained for — asking first is professional.</p></div>'
-      +'<div class="key-card"><b>Personal information</b><p>Names, addresses, health details, photos and records stay secure. Never take them home, photograph them or post them.</p></div>'
-      +'<div class="key-card"><b>Your accounts</b><p>Lock your screen, use a strong password for each account and turn on two-step verification.</p></div>'
-      +'<div class="key-card"><b>If something goes wrong</b><p>Lost a device or sent an email to the wrong person? Tell your supervisor at once so it can be put right.</p></div>'
-      +'</div>'
-      +'<div class="scenario"><p><strong>Ask your tutor:</strong> who the college safeguarding contact is, where student support is, and how to get IT help with your account.</p></div>'}
-   ]};
+    one("Your digital footprint", figure("assets/images/digital-footprint.webp",
+        "A learner with a phone beside a padlock shield, with footprints trailing behind",
+        "Posts and photos can be found long after you share them.")),
+    one("Who’s looking?",'<p class="point-text">Employers, placements and universities check social media.</p><p class="point-text">Abusive or mocking posts cost people jobs.</p>'),
+    one("The golden rule",'<p class="point-text"><strong>Never post about '+esc(s.people)+'.</strong></p><p class="point-text">No photos. No stories. No “funny” anecdotes.</p>'),
+    one("S.T.O.P. before you post",flowDiagram("Ten seconds, four checks","",[["Stop","Not in anger or for a cheap laugh."],["Think","Who could see this?"],["Own it?","Is it yours to share?"],["Post — or don’t","If any check fails, don’t."]])),
+    one("Integrity",'<p class="point-text">Integrity is honesty when it costs you something: owning a mistake, recording results truthfully, speaking up.</p>'+sectorBox('<p><strong>'+esc(s.trust)+'</strong></p>')),
+    classifyScreen("Try it: online and honest?","m6classify","Would an employer be happy with this?",items,"m6")
+   ].concat(points("Keeping people safe",[
+     ["Safety","Follow your training. Report hazards straight away. Never do a task you haven’t been trained for."],
+     ["Private information","Names, addresses, health details and photos stay at work — never taken home or posted."],
+     ["Your accounts","Lock your screen. Use a strong password and two-step verification."],
+     ["If something goes wrong","Lost a device? Sent an email to the wrong person? Tell your supervisor at once."]]),
+    [one("Find out now",'<div class="tip"><b>Ask your tutor:</b><ul><li>Who is the safeguarding contact?</li><li>Where is student support?</li><li>Who helps with IT and passwords?</li></ul></div>')])
+  };
 };
 
 /* ---- Module 7 ---- */
 RENDER.m7 = function(){
   var s=sector();
   var star=[
-   {text:"“I’m a great team player and I work hard. Everyone says so.”",best:false,why:"Claims without evidence. Interviewers hear this from everyone — it proves nothing."},
-   {text:"“In my part-time job we were short-staffed on a busy Saturday. My job was to keep customers served. I reorganised the rota board and covered two stations, so everyone was served on time and my manager asked me to train the next starter.”",best:true,why:"Situation, Task, Action, Result. A short real story beats any adjective."},
-   {text:"“I haven’t really done anything like that yet, so I can’t answer.”",best:false,why:"Examples can come from college, volunteering, sport, caring or home — not only paid work. Prepare two or three in advance."}
+   {text:"“I’m a great team player. Everyone says so.”",best:false,why:"A claim with no evidence."},
+   {text:"“At my Saturday job we were short-staffed. I reorganised the rota and covered two stations, so customers were served on time — and my manager asked me to train the next starter.”",best:true,why:"Situation, Task, Action, Result. A real story beats an adjective."},
+   {text:"“I haven’t done anything like that yet.”",best:false,why:"Examples can come from college, sport, volunteering or home."}
   ];
   var follow=[
-   {text:"Wait silently and hope. Chasing looks desperate.",best:false,why:"A polite follow-up is professional, not desperate — it shows enthusiasm and organisation."},
-   {text:"Send a short thank-you email the same day, mention something specific from the conversation, and confirm your interest.",best:true,why:"Brief, specific, same day. If you hear nothing by the date they gave, one polite chase is fine."},
-   {text:"Message the interviewer on social media to ask if you got it.",best:false,why:"Keep to professional channels — email or phone, never personal social media."}
+   {text:"Wait and hope — chasing looks desperate.",best:false,why:"A polite follow-up shows you’re keen."},
+   {text:"Send a short thank-you email the same day.",best:true,why:"Brief, specific and same day."},
+   {text:"Message the interviewer on social media.",best:false,why:"Keep to professional channels."}
   ];
   moduleRequirements.m7=[{id:"m7star",count:1},{id:"m7follow",count:1}];
   return {
-   intro:"An interview puts everything in this course under the spotlight — reliability, communication, presentation and attitude — in about thirty minutes. Whether it is for a placement, an apprenticeship, a part-time job or your first role in "+esc(s.label)+", the same steps work.",
-   screens:[
-    {t:"Five steps to a good interview",
-     html:figure("assets/images/interview.webp",
-        "Illustration of a confident candidate answering interview questions while two interviewers listen and take notes",
-        "<b>Professional from hello to follow-up.</b>")
-      +'<div class="key-grid">'
-      +'<div class="key-card"><b>1 · Prepare</b><p>Research the organisation, re-read the job advert, plan your journey.</p></div>'
-      +'<div class="key-card"><b>2 · First impressions</b><p>Arrive 10 minutes early, dressed a step smarter than usual. Smile, eye contact, phone off.</p></div>'
-      +'<div class="key-card"><b>3 · Answer with examples</b><p>Short, true stories — using STAR (next screen).</p></div>'
-      +'<div class="key-card"><b>4 · Ask questions</b><p>Have two ready, such as “What training would I get?”</p></div>'
-      +'<div class="key-card"><b>5 · Follow up</b><p>A short thank-you email the same day.</p></div>'
-      +'</div>'},
-    {t:"STAR answers",
-     html:flowDiagram("STAR: how to answer “Tell me about a time when…”","",
-       [["S — Situation","Where were you, and what was happening?"],
-        ["T — Task","What was your job?"],
-        ["A — Action","What did you actually do?"],
-        ["R — Result","What changed, and what did you learn?"]])
-      +audioCard("Listen","Hear a STAR answer",
-        "Under 30 seconds — notice how short and clear it is.",
-        "assets/audio/star-answer.mp3","Audio: a spoken STAR interview answer about teamwork",
-        "<p><strong>Interviewer:</strong> Tell me about a time you worked well in a team.</p><p><strong>Candidate:</strong> In my Saturday job, we were short-staffed on a busy morning. My task was to keep customers served on time. I reorganised the rota board and covered two stations. As a result, customers were served on time, and my manager asked me to train the next starter.</p>")
-      +sectorBox('<p>Expect questions about working with '+esc(s.people)+' and about this standard: <strong>'+esc(s.trust)+'</strong> Have one STAR example that shows you already live it.</p>')},
-    {t:"Your call: answer the question",
-     html:scenarioActivity("m7star","“Tell me about a time you worked well in a team.”",
-        "Which answer would impress an interviewer most?",star),
-     wire:function(){ wireScenario("m7star",star,"m7"); }},
-    {t:"Your call: after the interview",
-     html:scenarioActivity("m7follow","After the interview",
-        "The interview went well. They said they would decide by Friday. It is now Tuesday. What do you do?",follow),
-     wire:function(){ wireScenario("m7follow",follow,"m7"); }}
-   ]};
+   intro:"An interview tests everything in this course in about thirty minutes. The same five steps work for a placement, an apprenticeship or a job in "+esc(s.label)+".",
+   screens:[].concat(
+    [one("Interview day", figure("assets/images/interview.webp","A candidate answering questions while two interviewers listen","Professional from hello to follow-up."))],
+    points("Step",[
+     ["Prepare","Research the organisation. Re-read the job advert. Plan your journey."],
+     ["First impressions","Arrive 10 minutes early, a step smarter than usual. Smile. Phone off."],
+     ["Answer with examples","Short, true stories. The next screen shows how."],
+     ["Ask questions","Have two ready, such as “What training would I get?”"],
+     ["Follow up","A short thank-you email the same day."]]),
+    [one("STAR answers",flowDiagram("For “Tell me about a time when…”","",[["Situation","What was happening?"],["Task","What was your job?"],["Action","What did you do?"],["Result","What changed?"]])),
+     one("Hear a STAR answer", audioCard("Listen","A strong answer in under 30 seconds","Notice how short it is.",
+        "assets/audio/star-answer.mp3","Audio: a spoken STAR interview answer",
+        "<p><strong>Interviewer:</strong> Tell me about a time you worked well in a team.</p><p><strong>Candidate:</strong> In my Saturday job, we were short-staffed on a busy morning. My task was to keep customers served on time. I reorganised the rota board and covered two stations. As a result, customers were served on time, and my manager asked me to train the next starter.</p>")),
+     scenarioScreen("Your call: answer the question","m7star","“Tell me about a time you worked well in a team.” Which answer is best?",star,"m7"),
+     scenarioScreen("Your call: after the interview","m7follow","The interview went well. What do you do next?",follow,"m7"),
+     one("For "+s.label, sectorBox('<p>Expect questions about this: <strong>'+esc(s.trust)+'</strong></p>')+'<p>Have one STAR example ready that shows you already do it.</p>')])
+  };
 };

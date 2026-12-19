@@ -6,17 +6,22 @@ Built by BLT — Business Learning Technology.
 
 ## How it works for a learner
 
-1. **Set-up:** name, sector (14 pathways) and level. That's it.
-2. **Seven modules**, each a short run of screens with Back and Next, always in the same order:
-   - Introduction and what you'll be able to do (plus key words for Entry–Level 2)
-   - A few short learning screens, each with one idea
-   - "Your call" scenarios and "Try it" activities, with feedback straight away
-   - **Check your learning:** two quick questions
-   - **Make it yours:** one written response (sentence starters at Entry–Level 2; an optional stretch task at Level 3 and Level 4–HND)
-3. **Final check:** 14 questions, one at a time, pass mark 10. Results show at the end. Anyone who doesn't pass is told which modules to look at again, then retakes on a different set of questions.
-4. **Certificate:** shown on screen, with one button to print it or save it as a PDF. The printout includes the learner's self-ratings and written responses, so it works as evidence for tutors.
+The course is bite-sized: **one idea per screen**, with Back and Next.
 
-There are no downloads for learners and no login. Progress saves in the learner's browser, so they can stop and come back. The whole course takes about 80 minutes.
+1. **Welcome screen** with a single "Start course" button.
+2. **Set-up, one question per screen:** name, sector (14 pathways), level.
+3. **Seven modules** of about 15–18 short screens each:
+   - an introduction (plus key words for Entry–Level 2)
+   - single teaching points ("Habit 1 of 5", "Talking tip 2 of 4"…), one picture or one diagram at a time
+   - "Your call" questions and "Try it" activities, one statement at a time with instant feedback
+   - two "Check your learning" questions, one per screen
+   - "Make it yours": one written response (sentence starters at Entry–Level 2), plus an optional stretch task at Level 3 and above
+   - a "Module complete" screen with optional further reading
+   Next only appears once a question has been answered, so nobody can skip an activity by accident.
+4. **Final check:** 14 questions, one at a time, pass mark 10. Anyone who doesn't pass is shown which modules to revisit, then retakes on a different set of questions.
+5. **Certificate** on screen, with one "Print or save as PDF" button. The printout includes self-ratings and written responses as evidence for tutors.
+
+There are no downloads for learners and no login. Progress saves in the learner's browser. About 80 minutes in total.
 
 ## For tutors
 

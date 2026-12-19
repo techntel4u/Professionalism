@@ -71,53 +71,52 @@ function selfComplete(store){ return SELF_HABITS.every(function(_,i){return stor
 
 /* ================= ACTIVITIES ================= */
 function picks(id){ if(!state.picks[id] || typeof state.picks[id]!=="object") state.picks[id]={}; return state.picks[id]; }
-function classifyActivity(id, title, intro, items){
-  var html='<div class="activity" data-activity="'+id+'"><span class="act-tag">Try it</span><h3>'+esc(title)+'</h3><p>'+intro+'</p>';
-  items.forEach(function(it,i){
-    html+='<div class="classify-item" data-item="'+i+'"><p>'+esc(it.text)+'</p>'
-      +'<div class="choice-row" role="group" aria-label="Your judgement"><button type="button" class="choice" data-val="pro">Professional</button>'
-      +'<button type="button" class="choice" data-val="not">Needs work</button></div>'
-      +'<div class="feedback" role="status"></div></div>';
-  });
-  return html+'<p class="score-line" data-score></p></div>';
-}
-function showClassifyPick(root, items, i, val){
-  var itemEl=root.querySelector('[data-item="'+i+'"]'); if(!itemEl) return;
-  var correct=(val==="pro")===items[i].pro;
-  Array.prototype.forEach.call(itemEl.querySelectorAll(".choice"),function(c){
-    c.classList.remove("picked-right","picked-wrong");
-    var on=c.getAttribute("data-val")===val;
-    c.setAttribute("aria-pressed",on?"true":"false");
-    if(on) c.classList.add(correct?"picked-right":"picked-wrong");
-  });
-  var fb=itemEl.querySelector(".feedback");
-  fb.className="feedback show "+(correct?"good":"warn");
-  fb.innerHTML="<b>"+(correct?"Exactly right.":"Not quite.")+"</b> "+esc(items[i].why);
-}
-function classifyScore(root, id, items){
-  var p=picks(id), keys=Object.keys(p), n=keys.length;
-  var right=keys.filter(function(k){ return (p[k]==="pro")===items[k].pro; }).length;
-  root.querySelector("[data-score]").textContent = n===items.length
-    ? "You scored "+right+" of "+items.length+". "+(right===items.length?"A professional eye already.":"Look back at the feedback on the ones you missed.")
-    : (n? n+" of "+items.length+" answered" : "");
+/* Sort activity: one statement at a time. */
+function classifyActivity(id, intro, items){
+  return '<div class="activity" data-activity="'+id+'"><p class="act-intro">'+intro+'</p><div class="act-body"></div></div>';
 }
 function wireClassify(id, items, moduleId){
   var root=document.querySelector('[data-activity="'+id+'"]'); if(!root) return;
-  var p=picks(id);
-  Object.keys(p).forEach(function(k){ showClassifyPick(root,items,k,p[k]); });
-  classifyScore(root,id,items);
-  root.addEventListener("click",function(e){
-    var btn=e.target.closest(".choice"); if(!btn) return;
-    var i=parseInt(btn.closest(".classify-item").getAttribute("data-item"),10);
-    picks(id)[i]=btn.getAttribute("data-val");
-    showClassifyPick(root,items,i,picks(id)[i]);
-    classifyScore(root,id,items); saveProgress();
-    checkModuleComplete(moduleId);
-  });
+  var body=root.querySelector(".act-body");
+  function firstOpen(){ var p=picks(id); for(var i=0;i<items.length;i++){ if(p[i]===undefined) return i; } return -1; }
+  function summary(){
+    var p=picks(id), right=items.filter(function(it,i){ return (p[i]==="pro")===it.pro; }).length;
+    body.innerHTML='<div class="result '+(right===items.length?"pass":"ok")+'"><b>You got '+right+' out of '+items.length+'.</b> '
+      +(right===items.length?"A professional eye already.":"Have a look at the ones you missed below.")+'</div>'
+      +'<details class="review"'+(right<items.length?' open':'')+'><summary>See all '+items.length+'</summary>'
+      +items.map(function(it,i){ var c=(p[i]==="pro")===it.pro;
+        return '<div class="review-item '+(c?"good":"warn")+'"><p><b>'+esc(it.text)+'</b></p><p>'+(it.pro?"Professional":"Needs work")+' — '+esc(it.why)+'</p></div>'; }).join("")
+      +'</details>';
+    refreshGate();
+  }
+  function show(i){
+    var it=items[i], v=picks(id)[i];
+    body.innerHTML='<p class="q-count">Statement '+(i+1)+' of '+items.length+'</p>'
+      +'<div class="q-bar"><span style="width:'+Math.round(i/items.length*100)+'%"></span></div>'
+      +'<p class="statement">'+esc(it.text)+'</p>'
+      +'<div class="choice-row"><button type="button" class="choice big" data-val="pro">✓ Professional</button>'
+      +'<button type="button" class="choice big" data-val="not">✕ Needs work</button></div>'
+      +'<div class="feedback" role="status"></div><div class="inner-next"></div>';
+    body.querySelector(".choice-row").addEventListener("click",function(e){
+      var b=e.target.closest(".choice"); if(!b || picks(id)[i]!==undefined) return;
+      var val=b.getAttribute("data-val"); picks(id)[i]=val; saveProgress();
+      var correct=(val==="pro")===it.pro;
+      Array.prototype.forEach.call(body.querySelectorAll(".choice"),function(c){ c.disabled=true; });
+      b.classList.add(correct?"picked-right":"picked-wrong");
+      var fb=body.querySelector(".feedback");
+      fb.className="feedback show "+(correct?"good":"warn");
+      fb.innerHTML="<b>"+(correct?"Yes!":"Not quite — it’s "+(it.pro?"professional":"one that needs work")+".")+"</b> "+esc(it.why);
+      var last=i===items.length-1;
+      body.querySelector(".inner-next").innerHTML='<button type="button" class="btn">'+(last?"See your score":"Next statement")+' →</button>';
+      body.querySelector(".inner-next button").addEventListener("click",function(){ var n=firstOpen(); if(n<0){ checkModuleComplete(moduleId); summary(); } else show(n); });
+      body.querySelector(".inner-next button").focus();
+    });
+  }
+  var n=firstOpen(); if(n<0) summary(); else show(n);
 }
-function scenarioActivity(id, title, situation, options){
-  var html='<div class="activity" data-activity="'+id+'"><span class="act-tag">Your call</span><h3>'+esc(title)+'</h3>'
-    +'<div class="scenario"><p>'+situation+'</p></div><div class="options">';
+/* Scenario: one question, three options. */
+function scenarioActivity(id, situation, options){
+  var html='<div class="activity" data-activity="'+id+'"><div class="scenario"><p>'+situation+'</p></div><div class="options">';
   options.forEach(function(o,i){
     html+='<button type="button" class="option" data-opt="'+i+'"><span class="letter">'+"ABCD"[i]+'</span>'+esc(o.text)+'</button>';
   });
@@ -132,8 +131,8 @@ function showScenarioPick(root, options, i){
   btn.classList.add(options[i].best?"picked-right":"picked-wrong");
   var fb=root.querySelector(".feedback");
   fb.className="feedback show "+(options[i].best?"good":"warn");
-  fb.innerHTML="<b>"+(options[i].best?"That’s the professional call.":"Think again — here’s why.")+"</b> "+esc(options[i].why)
-    +(options[i].best?"":" Try another option.");
+  fb.innerHTML="<b>"+(options[i].best?"That’s the professional call.":"Not the best choice.")+"</b> "+esc(options[i].why)
+    +(options[i].best?"":" Try another.");
 }
 function wireScenario(id, options, moduleId){
   var root=document.querySelector('[data-activity="'+id+'"]'); if(!root) return;
@@ -142,7 +141,7 @@ function wireScenario(id, options, moduleId){
     var btn=e.target.closest(".option"); if(!btn) return;
     state.picks[id]=parseInt(btn.getAttribute("data-opt"),10);
     showScenarioPick(root,options,state.picks[id]); saveProgress();
-    checkModuleComplete(moduleId);
+    checkModuleComplete(moduleId); refreshGate();
   });
 }
 
@@ -167,82 +166,80 @@ function checkModuleComplete(moduleId){
 }
 
 /* ================= STANDARD SCREENS ================= */
-function introScreen(i){
-  var m=MODULES[i], o=OUTCOMES[i], t=levelTask(m.id), html='';
-  html+='<p class="lead">'+RENDER_INTRO[i]+'</p>';
-  if(o) html+='<div class="outcome"><b>By the end of this '+(i<7?"module":"section")+' you will be able to:</b> '+esc(o.outcome)+'</div>';
+function introScreens(i){
+  var m=MODULES[i], o=OUTCOMES[i], t=levelTask(m.id), out=[];
+  out.push({t:m.title, html:'<p class="point-text">'+RENDER_INTRO[i]+'</p>'
+    +(o?'<div class="outcome"><b>You’ll learn to:</b> '+esc(o.outcome)+'</div>':'')
+    +'<p class="muted">About '+m.mins+' minutes.</p>'});
   if(i<7 && state.level==="foundation" && t && t.glossary){
-    html+='<h3>Key words for this module</h3><div class="glossary">'+t.glossary.map(function(g){
+    out.push({t:"Key words", html:'<div class="glossary">'+t.glossary.map(function(g){
       return '<div><b>'+esc(g[0])+'</b>'+esc(g[1])+'</div>';
-    }).join("")+'</div><p class="muted">If any other word is new, ask your tutor. That is professional, not a weakness.</p>';
+    }).join("")+'</div><p class="muted">Any other new words? Ask your tutor — that’s professional, not a weakness.</p>'});
   }
-  return {t:"Introduction", html:html};
+  return out;
 }
-function quickCheckScreen(i){
-  var items=QUICK_CHECKS[i].map(function(item,qi){
-    var opts=item.options.map(function(o,oi){
-      return '<button type="button" class="option" data-qc="'+qi+'" data-opt="'+oi+'"><span class="letter">'+"ABC"[oi]+'</span>'+esc(o)+'</button>';
-    }).join("");
-    return '<div class="classify-item"><p>'+(qi+1)+'. '+esc(item.q)+'</p><div class="options">'+opts+'</div><div class="feedback" role="status"></div></div>';
-  }).join("");
-  return {t:"Check your learning",
-    html:'<p>Two quick questions. If you get one wrong, have another go.</p><div class="activity" id="quickCheck">'+items+'<p class="score-line" id="qcScore"></p></div>',
-    wire:function(){ wireQuickCheck(i); }};
-}
-function showQcPick(box,i,qi,oi){
-  var item=QUICK_CHECKS[i][qi], itemEl=box.querySelectorAll(".classify-item")[qi]; if(!itemEl) return;
-  Array.prototype.forEach.call(itemEl.querySelectorAll(".option"),function(c){
-    c.classList.remove("picked-right","picked-wrong"); c.setAttribute("aria-pressed","false");
-  });
-  var btn=itemEl.querySelector('[data-opt="'+oi+'"]'), correct=oi===item.answer;
-  btn.setAttribute("aria-pressed","true");
-  btn.classList.add(correct?"picked-right":"picked-wrong");
-  var fb=itemEl.querySelector(".feedback");
-  fb.className="feedback show "+(correct?"good":"warn");
-  fb.innerHTML=correct?"<b>Correct.</b> "+esc(item.why):"<b>Not quite.</b> Have another go.";
-}
-function wireQuickCheck(i){
-  var box=$("quickCheck"); if(!box) return;
-  var key="qc-"+MODULES[i].id, p=picks(key);
-  var score=function(){
-    var keys=Object.keys(picks(key)), right=keys.filter(function(k){return picks(key)[k]===QUICK_CHECKS[i][k].answer;}).length;
-    $("qcScore").textContent = right===2 ? "Both correct — nice work." : "";
-    if(right===2){ state.qcDone[MODULES[i].id]=true; checkModuleComplete(MODULES[i].id); }
-  };
-  Object.keys(p).forEach(function(qi){ showQcPick(box,i,parseInt(qi,10),p[qi]); });
-  score();
-  box.addEventListener("click",function(e){
-    var btn=e.target.closest("[data-qc]"); if(!btn) return;
-    var qi=parseInt(btn.getAttribute("data-qc"),10), oi=parseInt(btn.getAttribute("data-opt"),10);
-    picks(key)[qi]=oi; showQcPick(box,i,qi,oi); score(); saveProgress();
+function quickCheckScreens(i){
+  var id=MODULES[i].id, key="qc-"+id;
+  return QUICK_CHECKS[i].map(function(item,qi){
+    return {t:"Check your learning", act:"qc", html:'<p class="q-count">Question '+(qi+1)+' of 2</p><p class="q-text">'+esc(item.q)+'</p>'
+      +'<div class="options" id="qcBox">'+item.options.map(function(o,oi){
+        return '<button type="button" class="option" data-opt="'+oi+'"><span class="letter">'+"ABC"[oi]+'</span>'+esc(o)+'</button>'; }).join("")
+      +'</div><div class="feedback" role="status" id="qcFb"></div>',
+      gate:function(){ return picks(key)[qi]===item.answer; },
+      wire:function(){
+        function show(oi){
+          Array.prototype.forEach.call($("qcBox").querySelectorAll(".option"),function(c){
+            c.classList.remove("picked-right","picked-wrong");
+            if(parseInt(c.getAttribute("data-opt"),10)===oi) c.classList.add(oi===item.answer?"picked-right":"picked-wrong");
+          });
+          var fb=$("qcFb"); fb.className="feedback show "+(oi===item.answer?"good":"warn");
+          fb.innerHTML=oi===item.answer?"<b>Correct.</b> "+esc(item.why):"<b>Not quite.</b> Have another go.";
+        }
+        if(picks(key)[qi]!==undefined) show(picks(key)[qi]);
+        $("qcBox").addEventListener("click",function(e){
+          var b=e.target.closest(".option"); if(!b) return;
+          var oi=parseInt(b.getAttribute("data-opt"),10); picks(key)[qi]=oi; show(oi);
+          var all=QUICK_CHECKS[i].every(function(it,n){ return picks(key)[n]===it.answer; });
+          if(all){ state.qcDone[id]=true; checkModuleComplete(id); }
+          saveProgress(); refreshGate();
+        });
+      }};
   });
 }
-function makeItYoursScreen(i){
-  var id=MODULES[i].id, t=levelTask(id), html='';
-  html+='<p>'+esc(REFLECT_PROMPTS[id])+'</p>';
-  if(state.level==="foundation" && t){
-    html+='<div class="starters"><b>Need a start?</b> '+esc(t.task)+'</div>';
-  }
-  html+='<label class="f">Your answer<small>A few honest sentences is plenty. It saves as you type and goes on your certificate summary.</small>'
-    +'<textarea data-reflect="'+id+'" placeholder="Write here…">'+esc(state.reflections[id]||"")+'</textarea></label>';
+function makeItYoursScreens(i){
+  var id=MODULES[i].id, t=levelTask(id), out=[];
+  out.push({t:"Make it yours", html:'<p class="point-text">'+esc(REFLECT_PROMPTS[id])+'</p>'
+    +(state.level==="foundation"&&t?'<div class="starters"><b>Need a start?</b> '+esc(t.task)+'</div>':'')
+    +'<textarea data-reflect="'+id+'" aria-label="Your answer" placeholder="Write a few sentences…">'+esc(state.reflections[id]||"")+'</textarea>'
+    +'<p class="muted">Saves as you type and goes on your certificate. You can skip it and come back.</p>',
+    wire:function(){ var el=document.querySelector("[data-reflect]"); el.addEventListener("input",function(){ state.reflections[id]=el.value; saveProgress(); }); }});
   if(state.level!=="foundation" && t){
-    html+='<details class="stretch-box"'+(state.stretch[id]?' open':'')+'><summary>Stretch yourself ('+esc(levelLabel())+') — optional</summary>'
-      +'<p><strong>'+esc(t.title)+':</strong> '+esc(t.task)+'</p>'
-      +'<textarea data-stretch="'+id+'" placeholder="Optional — write your response here…">'+esc(state.stretch[id]||"")+'</textarea></details>';
+    out.push({t:"Stretch yourself (optional)", html:'<p class="point-text">'+esc(t.task)+'</p>'
+      +'<textarea data-stretch="'+id+'" aria-label="Your stretch answer" placeholder="Optional…">'+esc(state.stretch[id]||"")+'</textarea>'
+      +'<p class="muted">Optional — skip it if you like.</p>',
+      wire:function(){ var el=document.querySelector("[data-stretch]"); el.addEventListener("input",function(){ state.stretch[id]=el.value; saveProgress(); }); }});
   }
-  var links=FURTHER_LINKS[i]||[];
-  if(links.length){
-    html+='<div class="more"><b>Want to find out more?</b><ul>'+links.map(function(l){
-      return '<li><a href="'+l.url+'" target="_blank" rel="noopener noreferrer">'+esc(l.title)+'</a> <span class="muted">— '+esc(l.src)+'</span></li>';
-    }).join("")+'</ul></div>';
-  }
-  return {t:"Make it yours", html:html, wire:function(){
-    Array.prototype.forEach.call(document.querySelectorAll("[data-reflect]"),function(el){
-      el.addEventListener("input",function(){ state.reflections[id]=el.value; saveProgress(); });
-    });
-    Array.prototype.forEach.call(document.querySelectorAll("[data-stretch]"),function(el){
-      el.addEventListener("input",function(){ state.stretch[id]=el.value; saveProgress(); });
-    });
+  return out;
+}
+function completeScreen(i){
+  var id=MODULES[i].id;
+  return {t:"Module "+(i+1)+" complete", done:true, html:'<div id="completeArea"></div>', wire:function(){
+    var miss=missingFor(id), area=$("completeArea");
+    if(miss.length){
+      area.innerHTML='<p class="point-text">Nearly there. Go back and finish:</p><ul class="checklist">'
+        +miss.map(function(x){ return '<li>○ '+esc(ACTIVITY_NAMES[x]||x)+' <button type="button" class="btn secondary small" data-jump="'+x+'">Go there</button></li>'; }).join("")+'</ul>';
+      area.addEventListener("click",function(e){
+        var b=e.target.closest("[data-jump]"); if(!b) return;
+        var x=b.getAttribute("data-jump"), idx=currentScreens.findIndex(function(sc){return sc.act===x;});
+        if(idx>=0){ state.pos[id]=idx; renderScreen(); }
+      });
+      $("nextBtn").hidden=true;
+      return;
+    }
+    var links=FURTHER_LINKS[i]||[];
+    area.innerHTML='<div class="done-badge">✓</div><p class="point-text" style="text-align:center">Well done — that’s Module '+(i+1)+' finished.</p>'
+      +(links.length?'<div class="more"><b>Want to know more? (optional)</b><ul>'+links.map(function(l){
+        return '<li><a href="'+l.url+'" target="_blank" rel="noopener noreferrer">'+esc(l.title)+'</a> <span class="muted">— '+esc(l.src)+'</span></li>'; }).join("")+'</ul></div>':'');
   }};
 }
 
@@ -253,7 +250,7 @@ function buildScreens(i){
   if(m.id==="final") return finalScreens();
   var r=RENDER[m.id]();
   RENDER_INTRO[i]=r.intro;
-  return [introScreen(i)].concat(r.screens, [quickCheckScreen(i), makeItYoursScreen(i)]);
+  return [].concat(introScreens(i), r.screens, quickCheckScreens(i), makeItYoursScreens(i), [completeScreen(i)]);
 }
 
 /* ================= COURSE PLAYER ================= */
@@ -266,52 +263,48 @@ function showModule(i, screen){
   if(screen==="last") screen=n-1;
   screen=Math.max(0,Math.min(n-1,screen));
   state.pos[MODULES[i].id]=screen;
+  closeMenu();
   renderScreen();
+}
+function refreshGate(){
+  var nb=$("nextBtn"); if(!nb) return;
+  var sc=currentScreens[state.pos[MODULES[state.current].id]];
+  var open=!sc.gate || sc.gate();
+  nb.hidden=!open;
+  var hint=$("gateHint"); if(hint) hint.hidden=open;
 }
 function renderScreen(){
   var i=state.current, m=MODULES[i], k=state.pos[m.id], n=currentScreens.length, sc=currentScreens[k];
-  var steps='';
-  for(var j=0;j<n;j++) steps+='<span class="seg'+(j<k?' past':'')+(j===k?' now':'')+'"></span>';
   var isLast=k===n-1;
-  var nextLabel = !isLast ? "Next" : (i<7 ? (i<6?"Finish module":"Finish module") : "");
-  var html='<div class="mod-top"><div class="mod-kicker">'+(i<7?("Module "+(i+1)+" of 7"):"Final check")+' · '+esc(m.title)+'</div>'
-    +'<div class="steps" aria-hidden="true">'+steps+'</div>'
-    +'<div class="step-count">Step '+(k+1)+' of '+n+'</div></div>'
-    +'<h2 id="screenTitle" tabindex="-1">'+esc(k===0?m.title:sc.t)+'</h2>'
+  var nextLabel = !isLast ? "Next" : (i<6 ? "Start Module "+(i+2) : (i===6 ? "Go to the final check" : ""));
+  var html='<div class="screen-top"><span>'+(i<7?("Module "+(i+1)+" of 7"):"Final check")+'</span><span>'+(k+1)+' / '+n+'</span></div>'
+    +'<div class="q-bar thin"><span style="width:'+Math.round((k+1)/n*100)+'%"></span></div>'
+    +'<h2 id="screenTitle" tabindex="-1">'+esc(sc.t)+'</h2>'
     +'<div class="screen-body">'+sc.html+'</div>'
-    +'<div id="finishMsg"></div>'
     +'<div class="mod-nav">'
     +((k>0||i>0)?'<button type="button" class="btn secondary" id="backBtn">← Back</button>':'<span></span>')
+    +'<span class="gate-hint muted" id="gateHint" hidden>Answer to continue</span>'
     +(nextLabel?'<button type="button" class="btn" id="nextBtn">'+nextLabel+' →</button>':'<span></span>')
     +'</div>';
   $("moduleMain").innerHTML=html;
   if(sc.wire) sc.wire();
+  refreshGate();
   if($("backBtn")) $("backBtn").addEventListener("click",function(){
     if(k>0){ state.pos[m.id]=k-1; saveProgress(); renderScreen(); }
     else showModule(i-1,"last");
   });
   if($("nextBtn")) $("nextBtn").addEventListener("click",function(){
     if(!isLast){ state.pos[m.id]=k+1; saveProgress(); renderScreen(); return; }
-    finishModule(i);
+    showModule(i+1,0);
   });
   updateProgress(); saveProgress();
   window.scrollTo({top:0,left:0,behavior:"instant"});
   var t=$("screenTitle"); if(t) t.focus({preventScroll:true});
 }
-var ACTIVITY_NAMES={m1classify:"the “professional or not?” activity",m2sc1:"the cancelled-bus question",m2sc2:"the illness question",
+var ACTIVITY_NAMES={m1classify:"the “professional or not?” activity",m2sc1:"the cancelled-bus question",m2sc2:"the “you’re ill” question",
   m3listen:"the “someone is upset” question",m3email:"the “which email?” question",m4classify:"the “spot the professional” activity",
   m5fb:"the feedback question",m5team:"the struggling-teammate question",m6classify:"the “online and honest?” activity",
-  m7star:"the interview-answer question",m7follow:"the after-the-interview question",qc:"both quick-check questions"};
-function finishModule(i){
-  var id=MODULES[i].id, miss=missingFor(id);
-  if(miss.length){
-    $("finishMsg").innerHTML='<div class="feedback show warn"><b>Almost there.</b> To complete this module, go back and answer '
-      +miss.map(function(x){return esc(ACTIVITY_NAMES[x]||x);}).join(", ")+'. You can use Back, or the module list.</div>';
-    return;
-  }
-  checkModuleComplete(id);
-  showModule(i+1,0);
-}
+  m7star:"the interview-answer question",m7follow:"the after-the-interview question",qc:"the two “check your learning” questions"};
 
 /* ================= SIDEBAR ================= */
 function buildNav(){
@@ -325,28 +318,28 @@ function updateProgress(){
   $("progressFill").style.width=pct+"%";
   $("progressBar").setAttribute("aria-valuenow",pct);
   $("progressNote").textContent=doneCount+" of 7 modules complete";
-  $("sideWho").innerHTML=(state.name?"<b>"+esc(state.name)+"</b><br>":"")+esc(sector()?sector().label:"")+" · "+esc(levelLabel());
+  $("sideWho").textContent=(state.name?state.name+" · ":"")+(sector()?sector().label:"")+" · "+levelLabel();
   Array.prototype.forEach.call($("navList").querySelectorAll(".nav-btn"),function(b,i){
     var d=i<7?state.done[MODULES[i].id]:state.done.final;
     b.classList.toggle("current",i===state.current);
     b.classList.toggle("done",!!d);
     b.querySelector(".tick").textContent=d?"✓":(i<7?i+1:"★");
   });
-  $("mobileProgress").textContent=(state.current<7?"Module "+(state.current+1)+" of 7":"Final check")+" · "+doneCount+"/7 done";
+  $("barTitle").textContent=MODULES[state.current].title;
 }
+function closeMenu(){ var sd=$("side"); if(sd){ sd.classList.remove("open"); $("menuToggle").setAttribute("aria-expanded","false"); } }
 
 /* ================= FINAL CHECK ================= */
 function finalScreens(){
-  RENDER_INTRO[7]="This is the last part. You will answer fourteen questions (two from each module), rate yourself again, choose three commitments, and get your certificate.";
+  RENDER_INTRO[7]="";
   return [
-    {t:"Introduction", html:'<p class="lead">'+RENDER_INTRO[7]+'</p>'
-      +'<div class="key-grid"><div class="key-card"><b>14 questions</b><p>One at a time. You need '+PASS_MARK+' right to pass.</p></div>'
-      +'<div class="key-card"><b>Answers lock</b><p>Think before you tap. You see your result at the end.</p></div>'
-      +'<div class="key-card"><b>Didn’t pass?</b><p>You’ll be told what to look at again, then you can try a different set of questions.</p></div></div>'},
-    {t:"Final check", html:'<div id="quizArea"></div>', wire:renderQuiz},
-    {t:"Rate yourself again", html:'<p>The same five habits as at the start. Be honest — this is for you, not a grade.</p><div id="selfEndBox"></div>',
-      wire:function(){ wireSelfRating("selfEndBox","selfEnd",null); }},
-    {t:"Your three commitments", html:pledgeHtml(), wire:wirePledges},
+    {t:"The final check", html:'<p class="point-text">Last part! Fourteen questions — two from each module. You need <strong>'+PASS_MARK+'</strong> right to pass.</p>'
+      +'<ul class="check-visual"><li>One question at a time</li><li>Answers lock — think before you tap</li><li>Didn’t pass? You’ll see what to revisit, then try new questions</li></ul>'},
+    {t:"Final check", act:"quiz", html:'<div id="quizArea"></div>', wire:renderQuiz,
+      gate:function(){ return state.quizScore!==null && state.quizScore>=PASS_MARK; }},
+    {t:"Rate yourself again", html:'<p>The same five habits as at the start. Be honest.</p><div id="selfEndBox"></div>',
+      act:"selfEnd", wire:function(){ wireSelfRating("selfEndBox","selfEnd",refreshGate); }, gate:function(){ return selfComplete(state.selfEnd); }},
+    {t:"Choose three commitments", act:"pledges", html:pledgeHtml(), wire:wirePledges, gate:function(){ return state.pledges.length===3; }},
     {t:"Your certificate", html:'<div id="certArea"></div>', wire:renderCertificate}
   ];
 }
@@ -365,14 +358,13 @@ function renderQuiz(){
       state.quizAnswers[qi]=parseInt(b.getAttribute("data-quiz"),10);
       saveProgress(); renderQuiz();
     });
-    if($("nextBtn")) $("nextBtn").style.display="none";
+    refreshGate();
     return;
   }
   var right=Object.keys(state.quizAnswers).filter(function(k){return state.quizAnswers[k]===Q[k].answer;}).length;
-  state.quizScore=right; saveProgress();
-  if($("nextBtn")) $("nextBtn").style.display="";
+  state.quizScore=right; saveProgress(); refreshGate();
   if(right>=PASS_MARK){
-    area.innerHTML='<div class="result pass"><b>You passed: '+right+' out of '+Q.length+'.</b> Well done. Press Next to rate yourself and choose your commitments.</div>'
+    area.innerHTML='<div class="result pass"><b>You passed: '+right+' out of '+Q.length+'.</b> Well done.</div>'
       +'<details class="review"><summary>See all the answers</summary>'
       +Q.map(function(item,qi){
         var c=state.quizAnswers[qi]===item.answer;
@@ -381,7 +373,6 @@ function renderQuiz(){
   } else {
     var missed={};
     Q.forEach(function(item,qi){ if(state.quizAnswers[qi]!==item.answer) missed[item.mod]=true; });
-    if($("nextBtn")) $("nextBtn").style.display="none";
     area.innerHTML='<div class="result fail"><b>'+right+' out of '+Q.length+' — not quite this time.</b> You need '+PASS_MARK+' to pass.</div>'
       +'<p>Have another look at these modules:</p><div class="revisit">'
       +Object.keys(missed).map(function(m){return '<button type="button" class="btn secondary" data-nav="'+m+'">Module '+(parseInt(m,10)+1)+': '+esc(MODULES[m].title)+'</button>';}).join("")
@@ -394,7 +385,7 @@ function renderQuiz(){
   }
 }
 function pledgeHtml(){
-  return '<p>Choose <strong>three</strong> commitments for your first term — the ones that will make the biggest difference for you, not the easiest.</p>'
+  return '<p>Pick the three that will make the biggest difference for you.</p>'
     +'<div class="pledge-grid" id="pledgeGrid">'+PLEDGES.map(function(p,i){
       return '<button type="button" class="pledge" data-pledge="'+i+'" aria-pressed="'+(state.pledges.indexOf(i)>=0)+'">'+esc(p)+'</button>';
     }).join("")+'</div><p class="score-line" id="pledgeCount" role="status">'+state.pledges.length+' of 3 chosen</p>';
@@ -407,19 +398,25 @@ function wirePledges(){
     else if(state.pledges.length<3){ state.pledges.push(i); btn.setAttribute("aria-pressed","true"); }
     else { $("pledgeCount").textContent="You already have three. Tap one you’ve chosen to swap it."; return; }
     $("pledgeCount").textContent=state.pledges.length+" of 3 chosen"+(state.pledges.length===3?" — that’s your pledge.":"");
-    saveProgress();
+    saveProgress(); refreshGate();
   });
 }
 function certChecks(){
   var modulesDone=MODULES.slice(0,7).filter(function(m){return state.done[m.id];}).length;
   return [
     {ok:modulesDone===7, label:"Complete all 7 modules ("+modulesDone+" of 7 done)",
-     go:modulesDone<7?MODULES.slice(0,7).findIndex(function(m){return !state.done[m.id];}):null},
-    {ok:state.quizScore!==null && state.quizScore>=PASS_MARK, label:"Pass the final check", go:7, goScreen:1},
-    {ok:selfComplete(state.selfStart), label:"Rate yourself at the start (Module 1, step 2)", go:0, goScreen:1},
-    {ok:selfComplete(state.selfEnd), label:"Rate yourself at the end", go:7, goScreen:2},
-    {ok:state.pledges.length===3, label:"Choose three commitments", go:7, goScreen:3}
+     go:modulesDone<7?MODULES.slice(0,7).findIndex(function(m){return !state.done[m.id];}):null, act:"last"},
+    {ok:state.quizScore!==null && state.quizScore>=PASS_MARK, label:"Pass the final check", go:7, act:"quiz"},
+    {ok:selfComplete(state.selfStart), label:"Rate yourself at the start of Module 1", go:0, act:"selfStart"},
+    {ok:selfComplete(state.selfEnd), label:"Rate yourself at the end", go:7, act:"selfEnd"},
+    {ok:state.pledges.length===3, label:"Choose three commitments", go:7, act:"pledges"}
   ];
+}
+function jumpTo(mod, act){
+  if(act==="last"){ showModule(mod,"last"); return; }
+  state.current=mod; currentScreens=buildScreens(mod);
+  var idx=currentScreens.findIndex(function(sc){return sc.act===act;});
+  showModule(mod, idx<0?0:idx);
 }
 function renderCertificate(){
   var area=$("certArea"), checks=certChecks(), all=checks.every(function(c){return c.ok;});
@@ -431,7 +428,7 @@ function renderCertificate(){
     area.addEventListener("click",function(e){
       var b=e.target.closest("[data-fix]"); if(!b) return;
       var c=checks[parseInt(b.getAttribute("data-fix"),10)];
-      showModule(c.go, c.goScreen!==undefined?c.goScreen:undefined);
+      jumpTo(c.go, c.act);
     });
     return;
   }
@@ -460,7 +457,13 @@ function renderCertificate(){
   $("printBtn").addEventListener("click",function(){ window.print(); });
 }
 
-/* ================= WELCOME ================= */
+/* ================= WELCOME (one step at a time) ================= */
+function wizTo(n){
+  for(var i=0;i<4;i++) $("wiz"+i).hidden=(i!==n);
+  window.scrollTo({top:0,left:0,behavior:"instant"});
+  var h=$("wiz"+n).querySelector("h1,h2"); if(h){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
+  if(n===1) $("learnerName").focus();
+}
 function showWelcome(){
   $("course").hidden=true; $("welcome").hidden=false;
   $("learnerName").value=state.name||"";
@@ -471,21 +474,18 @@ function showWelcome(){
   $("levelGrid").innerHTML=LEVELS.map(function(l){
     return '<button type="button" class="level" data-level="'+l.id+'" aria-pressed="'+(state.level===l.id)+'"><b>'+esc(l.label)+'</b><span>'+esc(l.sub)+'</span></button>';
   }).join("");
-  $("outlineList").innerHTML=MODULES.map(function(m,i){
-    return '<li><span class="mins">'+(i<7?"Module "+(i+1):"Finish")+'</span><b>'+esc(m.title)+'</b></li>';
-  }).join("");
   var started=Object.keys(state.done).length>0 || Object.keys(state.pos).some(function(k){return state.pos[k]>0;}) || state.current>0;
-  if(state.sector && state.level && started){
+  var canResume=!!(state.sector && state.level && started);
+  $("resumeBanner").hidden=!canResume; $("freshStart").hidden=canResume;
+  if(canResume){
     var doneCount=MODULES.slice(0,7).filter(function(m){return state.done[m.id];}).length;
-    $("resumeBanner").hidden=false;
-    $("resumeText").innerHTML="<b>Welcome back"+(state.name?", "+esc(state.name):"")+".</b> You’ve completed "+doneCount+" of 7 modules.";
-  } else $("resumeBanner").hidden=true;
-  refreshStart(); window.scrollTo(0,0);
+    $("resumeText").innerHTML="<b>Welcome back"+(state.name?", "+esc(state.name):"")+".</b> "+doneCount+" of 7 modules done.";
+  }
+  refreshStart(); wizTo(0);
 }
 function refreshStart(){
-  var ok=state.sector && state.level;
-  $("startBtn").disabled=!ok;
-  $("startHint").textContent=ok?"":"Choose your sector and level to start.";
+  $("sectorNext").disabled=!state.sector;
+  $("startBtn").disabled=!(state.sector && state.level);
 }
 function startCourse(){
   $("welcome").hidden=true; $("course").hidden=false;
@@ -493,6 +493,12 @@ function startCourse(){
 }
 function init(){
   loadProgress();
+  $("beginBtn").addEventListener("click",function(){ wizTo(1); });
+  $("welcome").addEventListener("click",function(e){
+    var b=e.target.closest("[data-wiz]"); if(!b || b.disabled) return;
+    wizTo(parseInt(b.getAttribute("data-wiz"),10));
+  });
+  $("learnerName").addEventListener("keydown",function(e){ if(e.key==="Enter") wizTo(2); });
   $("sectorGrid").addEventListener("click",function(e){
     var b=e.target.closest("[data-sector]"); if(!b) return;
     state.sector=b.getAttribute("data-sector");
@@ -509,10 +515,9 @@ function init(){
   $("startBtn").addEventListener("click",startCourse);
   $("resumeBtn").addEventListener("click",startCourse);
   $("resumeClear").addEventListener("click",clearProgress);
-  $("changeBtn").addEventListener("click",function(){ saveProgress(); showWelcome(); });
+  $("changeBtn").addEventListener("click",function(){ saveProgress(); showWelcome(); wizTo(2); });
   $("navList").addEventListener("click",function(e){
     var b=e.target.closest("[data-nav]"); if(!b) return;
-    $("side").classList.remove("open");
     showModule(parseInt(b.getAttribute("data-nav"),10));
   });
   $("moduleMain").addEventListener("click",function(e){

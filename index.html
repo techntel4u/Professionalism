@@ -11,78 +11,73 @@
 <body>
 <div class="wrap">
 
-<!-- ================= WELCOME ================= -->
+<!-- ================= WELCOME (one step at a time) ================= -->
 <section id="welcome">
-  <div class="hero">
-    <img src="assets/images/hero.webp" width="1600" height="686" alt="Illustration of six college learners and workers from business, construction, health care, creative media, catering and engineering, standing in front of a modern campus" />
+  <div class="wiz hero-card" id="wiz0">
+    <img src="assets/images/hero.webp" width="1600" height="686" alt="Illustration of six college learners and workers from different sectors standing in front of a campus" />
     <div class="hero-text">
       <div class="dept">City of Wolverhampton College</div>
-      <h1>Professionalism: your first week, done properly</h1>
-      <p>Qualifications get you noticed. Professionalism gets you hired — and keeps you hired. This course shows you what employers mean by it, using examples from the sector you’re heading into.</p>
+      <h1>Professionalism</h1>
+      <p class="hero-sub">What employers really mean by it — and how to show it from your first week.</p>
       <div class="facts">
-        <span class="fact"><b>7 short modules</b> + a final check</span>
-        <span class="fact"><b>About 80 minutes</b> — you can stop and come back</span>
-        <span class="fact"><b>Certificate</b> at the end</span>
+        <span class="fact">7 short modules</span>
+        <span class="fact">About 80 minutes</span>
+        <span class="fact">Certificate at the end</span>
       </div>
-      <div class="hero-audio">
-        <span>Listen to a 25-second welcome (optional)</span>
-        <audio controls preload="none" src="assets/audio/welcome.mp3" aria-label="Audio welcome to the course"></audio>
+      <div id="resumeBanner" hidden>
+        <p id="resumeText"></p>
+        <div class="final-actions">
+          <button type="button" class="btn amber" id="resumeBtn">Carry on →</button>
+          <button type="button" class="btn ghost" id="resumeClear">Start again</button>
+        </div>
+      </div>
+      <div class="final-actions" id="freshStart">
+        <button type="button" class="btn amber big" id="beginBtn">Start course →</button>
       </div>
     </div>
   </div>
 
-  <div class="resume-banner" id="resumeBanner" hidden>
-    <p id="resumeText"></p>
-    <div class="final-actions">
-      <button type="button" class="btn" id="resumeBtn">Carry on where I left off →</button>
-      <button type="button" class="btn secondary" id="resumeClear">Start again from the beginning</button>
-    </div>
+  <div class="wiz panel" id="wiz1" hidden>
+    <p class="wiz-step">Getting started · 1 of 3</p>
+    <h2>What’s your name?</h2>
+    <p class="muted">It goes on your certificate.</p>
+    <input type="text" id="learnerName" autocomplete="name" placeholder="Your name" aria-label="Your name" />
+    <div class="mod-nav"><button type="button" class="btn secondary" data-wiz="0">← Back</button><button type="button" class="btn" data-wiz="2">Next →</button></div>
   </div>
 
-  <div class="panel" id="setupPanel">
-    <h2>Let’s get you set up</h2>
-    <p class="lede">Three quick questions. Your progress saves automatically on this device, so you can stop and come back any time.</p>
-
-    <h3 class="step-label"><span class="step-num">1</span> What’s your name?</h3>
-    <label class="f">Your name <small>This goes on your certificate.</small>
-      <input type="text" id="learnerName" autocomplete="name" placeholder="e.g. Alex Morgan" />
-    </label>
-
-    <h3 class="step-label"><span class="step-num">2</span> Which sector are you going into?</h3>
+  <div class="wiz panel" id="wiz2" hidden>
+    <p class="wiz-step">Getting started · 2 of 3</p>
+    <h2>Which sector are you going into?</h2>
+    <p class="muted">Your examples will come from this sector.</p>
     <div class="sector-grid" id="sectorGrid" role="group" aria-label="Choose your sector"></div>
+    <div class="mod-nav"><button type="button" class="btn secondary" data-wiz="1">← Back</button><button type="button" class="btn" data-wiz="3" id="sectorNext" disabled>Next →</button></div>
+  </div>
 
-    <h3 class="step-label"><span class="step-num">3</span> What level are you studying at?</h3>
+  <div class="wiz panel" id="wiz3" hidden>
+    <p class="wiz-step">Getting started · 3 of 3</p>
+    <h2>What level are you studying at?</h2>
     <div class="level-grid" id="levelGrid" role="group" aria-label="Choose your level"></div>
-
-    <div class="start-row">
-      <button class="btn amber" id="startBtn" disabled>Start the course →</button>
-      <span class="hint" id="startHint">Choose your sector and level to start.</span>
-    </div>
-
-    <h3 class="cover-h">What you’ll cover</h3>
-    <ol class="outline" id="outlineList"></ol>
+    <div class="mod-nav"><button type="button" class="btn secondary" data-wiz="2">← Back</button><button type="button" class="btn amber" id="startBtn" disabled>Start Module 1 →</button></div>
   </div>
 </section>
 
 <!-- ================= COURSE ================= -->
 <section id="course" hidden>
-  <div class="course-grid">
-    <aside class="side" id="side">
-      <div class="side-top">
-        <div class="who" id="sideWho"></div>
-        <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navList"><span id="mobileProgress"></span> <span class="caret">All modules ▾</span></button>
+  <header class="topbar" id="side">
+    <div class="tb-row">
+      <div class="tb-text"><div class="tb-title" id="barTitle"></div><div class="tb-who" id="sideWho"></div></div>
+      <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="sideBody">Menu ▾</button>
+    </div>
+    <div class="side-body" id="sideBody">
+      <div class="progress-track" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
       </div>
-      <div class="side-body">
-        <div class="progress-track" role="progressbar" aria-label="Course progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar">
-          <div class="progress-fill" id="progressFill"></div>
-        </div>
-        <p class="progress-note" id="progressNote"></p>
-        <ul class="nav-list" id="navList"></ul>
-        <button type="button" class="link-btn" id="changeBtn">Change my sector or level</button>
-      </div>
-    </aside>
-    <main class="module" id="moduleMain"></main>
-  </div>
+      <p class="progress-note" id="progressNote"></p>
+      <ul class="nav-list" id="navList"></ul>
+      <button type="button" class="link-btn" id="changeBtn">Change my sector or level</button>
+    </div>
+  </header>
+  <main class="module" id="moduleMain"></main>
 </section>
 
 <footer class="page">Professionalism Programme · BLT — Business Learning Technology, City of Wolverhampton College · <a href="tutor.html">Tutor guide</a></footer>
