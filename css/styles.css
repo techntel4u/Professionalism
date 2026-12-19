@@ -439,3 +439,8 @@ body{font-size:18px}
 .read-aloud{display:inline-flex;align-items:center;gap:6px;font-size:.92rem;color:var(--muted);font-weight:700;cursor:pointer;min-height:44px}
 .read-aloud input{width:20px;height:20px;accent-color:var(--teal)}
 @media print{ .listen-bar,.listen-btn{display:none!important} }
+.listen-btn.is-paused{background:var(--amber);border-color:var(--amber);color:#16283c}
+.feedback .listen-bar,.result .listen-bar{margin:10px 0 0}
+#wiz0 .listen-bar{margin:14px 0 4px}
+#wiz0 .read-aloud{color:#d7e5f2}
+.listen-btn .ico{display:inline-block;min-width:1.1em}

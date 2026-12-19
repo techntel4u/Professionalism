@@ -1,133 +1,167 @@
 "use strict";
 /* ================= NARRATION (Listen buttons) =================
-   Recorded clips live in assets/audio/narration/<name>.mp3 and are listed in NARRATION_FILES
-   (js/narration-files.js). A screen only gets a Listen button when all its clips exist.
-   "@sector" stands for the learner's course-area clip, e.g. sector-trust-construction.
-   Read aloud (on/off) is remembered per learner: when on, each screen, statement and
-   feedback plays by itself. */
+   Clips: assets/audio/narration/<name>.mp3, listed in NARRATION_FILES (js/narration-files.js).
+   Which clips play where: NARRATION_MAP (js/narration-map.js).
+   A Listen button plays its clips; tapping it again pauses, and again carries on from the same
+   place. It only starts from the beginning once it has finished.
+   Read aloud (on/off) is remembered per learner: when on, screens, statements, questions and
+   feedback play by themselves. */
 var Narr = (function(){
   var BASE = "assets/audio/narration/";
   var have = {}; (window.NARRATION_FILES||[]).forEach(function(n){ have[n]=true; });
-  var player = new Audio(), queue = [], btn = null;
+  var MAP = window.NARRATION_MAP || {};
+  var player = new Audio(), list = [], pos = 0, btn = null, status = "idle"; /* idle | playing | paused */
 
-  /* Screen title -> clips, per module. Functions get the screen and return a list. */
-  var SCREENS = {
-    m1: {
-      "What employers mean by professionalism": ["m1-intro"],
-      "Key words": ["m1-keywords"],
-      "Before you start: rate yourself": ["m1-rate-yourself"],
-      "What employers say": ["m1-employers-say"],
-      "Why attitude matters": ["m1-attitude"],
-      "The five habits": ["m1-five-habits"],
-      "The five habits in action": ["m1-habits-picture"],
-      "Reliable": ["m1-habit-reliable"],
-      "Respectful": ["m1-habit-respectful"],
-      "Presentable": ["m1-habit-presentable"],
-      "Responsible": ["m1-habit-responsible"],
-      "Positive": ["m1-habit-positive"],
-      "Try it: do it or don't?": ["m1-tryit-intro"],
-      "What you've learned": ["m1-review-a","@sector","m1-review-b"],
-      "Make it yours": function(){ return state.level==="foundation" ? ["m1-make-it-yours","m1-starters"] : ["m1-make-it-yours"]; },
-      "Stretch yourself (optional)": function(){ return [state.level==="higher" ? "m1-stretch-l4" : "m1-stretch-l3"]; },
-      "Module 1 complete": function(){ return state.done.m1 ? ["m1-complete"] : []; }
-    }
-  };
-  /* Try it activity id -> clip prefix */
-  var TRYIT = { m1classify:"m1-tryit" };
-
-  function resolve(list){
-    return list.map(function(n){ return n==="@sector" ? "sector-trust-"+state.sector : n; });
+  /* ---------- the player ---------- */
+  function label(b, st){
+    if(!b) return;
+    var icon = st==="playing" ? "⏸ " : (st==="paused" ? "▶ " : "🔊 ");
+    var text = st==="playing" ? "Pause" : (st==="paused" ? "Resume" : "Listen");
+    b.querySelector(".ico").textContent = icon;
+    b.querySelector(".lbl").textContent = text;
+    b.setAttribute("aria-pressed", st==="playing" ? "true" : "false");
+    b.classList.toggle("is-paused", st==="paused");
   }
-  function ready(list){ return list.length>0 && list.every(function(n){ return have[n]; }); }
-
-  function setBtn(playing){
-    if(!btn) return;
-    btn.setAttribute("aria-pressed", playing ? "true" : "false");
-    btn.querySelector(".lbl").textContent = playing ? "Stop" : "Listen";
+  function playCurrent(){
+    player.src = BASE + list[pos] + ".mp3";
+    var p = player.play(); if(p && p.catch) p.catch(function(){ reset(); });
   }
-  function next(){
-    if(!queue.length){ setBtn(false); return; }
-    player.src = BASE + queue.shift() + ".mp3";
-    var p = player.play(); if(p && p.catch) p.catch(function(){ queue=[]; setBtn(false); });
+  function reset(){ list=[]; pos=0; status="idle"; label(btn,"idle"); }
+  player.addEventListener("ended", function(){
+    pos++; if(pos < list.length) playCurrent(); else reset();
+  });
+  player.addEventListener("error", function(){
+    pos++; if(pos < list.length) playCurrent(); else reset();
+  });
+  function stop(){ try{ player.pause(); }catch(e){} reset(); }
+  function start(clips, b){
+    stop(); clips = resolve(clips); if(!ready(clips)) return;
+    btn = b; list = clips; pos = 0; status = "playing"; label(btn,"playing"); playCurrent();
   }
-  player.addEventListener("ended", next);
-  player.addEventListener("error", next);
-
-  function play(list, fromBtn){
-    stop(); list = resolve(list); if(!ready(list)) return;
-    queue = list.slice(); if(fromBtn) btn = fromBtn; setBtn(true); next();
+  function toggle(clips, b){
+    if(btn===b && status==="playing"){ player.pause(); status="paused"; label(b,"paused"); return; }
+    if(btn===b && status==="paused"){ status="playing"; label(b,"playing"); var p=player.play(); if(p&&p.catch) p.catch(function(){ reset(); }); return; }
+    start(clips, b);
   }
-  function stop(){ queue=[]; try{ player.pause(); }catch(e){} setBtn(false); }
-  function auto(){ return !!state.readAloud; }
 
-  function makeBtn(list, label){
-    var b = document.createElement("button");
-    b.type = "button"; b.className = "listen-btn"; b.setAttribute("aria-pressed","false");
-    b.innerHTML = '<span aria-hidden="true">🔊 </span><span class="lbl">Listen</span>';
-    if(label) b.setAttribute("aria-label", label);
-    b.addEventListener("click", function(){
-      if(b.getAttribute("aria-pressed")==="true"){ stop(); return; }
-      btn = b; play(list, b);
+  /* ---------- clip lists ---------- */
+  function sectorId(){ return state.sector || ""; }
+  function resolve(clips){
+    var out=[];
+    (clips||[]).forEach(function(c){
+      if(c && typeof c==="object"){ if(c.level===state.level) out.push(c.clip); return; }
+      if(c==="@sector") out.push("sector-trust-"+sectorId());
+      else if(c==="@reliability") out.push("sector-reliability-"+sectorId());
+      else if(c==="@presentation") out.push("sector-presentation-"+sectorId());
+      else if(c==="@cert") out.push(state.done && state.done.final ? "final-cert-ready" : "final-cert-not-ready");
+      else out.push(c);
     });
+    return out;
+  }
+  function ready(clips){ return clips.length>0 && clips.every(function(n){ return have[n]; }); }
+  function entryFor(modId, sc){
+    var L = MAP[modId] || [], q = null;
+    if(sc.t==="Check your learning"){ var m=/Question (\d) of/.exec(sc.html); q = m ? parseInt(m[1],10) : null; }
+    for(var i=0;i<L.length;i++){
+      var e=L[i];
+      if(e.prefix ? sc.t.indexOf(e.t)===0 : e.t===sc.t){
+        if(e.q && e.q!==q) continue;
+        if(e.done && !(state.done && state.done[modId])) return null;
+        return e;
+      }
+    }
+    return null;
+  }
+  function findAct(key, val){
+    for(var m in MAP){ var L=MAP[m]; for(var i=0;i<L.length;i++){ if(L[i][key]===val) return L[i]; } }
+    return null;
+  }
+
+  /* ---------- buttons ---------- */
+  function makeBtn(clips, aria, small){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "listen-btn"+(small?" small":"");
+    b.innerHTML = '<span class="ico" aria-hidden="true">🔊 </span><span class="lbl">Listen</span>';
+    if(aria) b.setAttribute("aria-label", aria);
+    b.setAttribute("aria-pressed","false");
+    b.addEventListener("click", function(){ toggle(clips, b); });
     return b;
   }
-  function screenList(modId, sc){
-    var map = SCREENS[modId]; if(!map) return [];
-    var v = map[sc.t];
-    if(!v && /^What matters most in /.test(sc.t)) v = ["@sector"];
-    if(!v && sc.t==="Check your learning" && have[modId+"-check-1"]){
-      var q = /Question (\d) of/.exec(sc.html); v = q ? [modId+"-check-"+q[1]] : [];
-    }
-    if(typeof v === "function") v = v(sc);
-    return resolve(v||[]);
+  function auto(){ return !!state.readAloud; }
+  function readToggle(onChange){
+    var t = document.createElement("label"); t.className = "read-aloud";
+    t.innerHTML = '<input type="checkbox"'+(auto()?" checked":"")+'> Read aloud';
+    t.querySelector("input").addEventListener("change", function(e){
+      state.readAloud = e.target.checked; try{ saveProgress(); }catch(err){}
+      onChange(e.target.checked);
+    });
+    return t;
+  }
+  /* Adds a Listen button (and optional Read aloud tick box) after an element; plays it if Read aloud is on. */
+  function attach(after, clips, opts){
+    opts = opts || {};
+    var r = resolve(clips); if(!ready(r) && !opts.toggle) return null;
+    var bar = document.createElement("div"); bar.className = "listen-bar";
+    var b = null;
+    if(ready(r)){ b = makeBtn(clips, opts.aria, opts.small); bar.appendChild(b); }
+    if(opts.toggle) bar.appendChild(readToggle(function(on){ if(on && b) start(clips, b); else stop(); }));
+    after.insertAdjacentElement(opts.inside ? "beforeend" : "afterend", bar);
+    if(b && auto() && opts.autoplay!==false) start(clips, b);
+    return b;
   }
 
   return {
-    /* Called after each screen is drawn. */
+    stop: stop,
+    /* After each module screen is drawn. */
     onScreen: function(modId, sc){
-      stop(); btn = null;
       var title = document.getElementById("screenTitle"); if(!title) return;
-      var bar = document.createElement("div"); bar.className = "listen-bar";
-      var list = screenList(modId, sc);
-      if(ready(list)){ var b = makeBtn(list); bar.appendChild(b); btn = b; }
-      var hasAny = Object.keys(have).length>0;
-      if(hasAny){
-        var t = document.createElement("label"); t.className = "read-aloud";
-        t.innerHTML = '<input type="checkbox"'+(auto()?" checked":"")+'> Read aloud';
-        t.querySelector("input").addEventListener("change", function(e){
-          state.readAloud = e.target.checked; saveProgress();
-          if(e.target.checked && btn) play(screenList(modId, sc), btn); else stop();
-        });
-        bar.appendChild(t);
+      var e = entryFor(modId, sc), clips = e ? e.clips : [];
+      var busy = status!=="idle";   /* something started while the screen was being drawn */
+      var b = attach(title, clips, {toggle:true, autoplay:false});
+      if(!b || !auto() || sc.t==="Final check") return;
+      if(e && e.tryit){   /* Try it: the intro, then the statement on screen */
+        var c = document.querySelector(".act-body .q-count"), m = c && /Statement (\d+) of/.exec(c.textContent);
+        var more = m ? [e.tp+"-"+("0"+m[1]).slice(-2)] : [];
+        start(clips.concat(more), b); return;
       }
-      if(bar.childNodes.length) title.insertAdjacentElement("afterend", bar);
-      if(auto() && ready(list)) play(list, btn);
+      if(!busy) start(clips, b);
     },
     /* Try it: a statement has just been shown. */
     statement: function(actId, i, el){
-      var pre = TRYIT[actId]; if(!pre) return;
-      var list = [pre+"-"+("0"+(i+1)).slice(-2)]; if(!ready(list)) return;
-      var b = makeBtn(list, "Listen to the statement"); b.classList.add("small");
-      el.insertAdjacentElement("afterend", b);
-      if(auto()) play(list, b);
+      var e = findAct("tryit", actId); if(!e) return;
+      attach(el, [e.tp+"-"+("0"+(i+1)).slice(-2)], {aria:"Listen to the statement", small:true});
     },
-    /* Try it: the learner has answered. */
     tryitFeedback: function(actId, i, correct, pro, el){
-      var pre = TRYIT[actId]; if(!pre) return;
+      var e = findAct("tryit", actId); if(!e) return;
       var first = correct ? (pro ? "common-right-do" : "common-right-dont") : (pro ? "common-notquite-do" : "common-notquite-dont");
-      var list = [first, pre+"-"+("0"+(i+1)).slice(-2)+"-why"]; if(!ready(list)) return;
-      var b = makeBtn(list, "Listen to the feedback"); b.classList.add("small");
-      el.appendChild(b);
-      if(auto()) play(list, b);
+      attach(el, [first, e.tp+"-"+("0"+(i+1)).slice(-2)+"-why"], {aria:"Listen to the feedback", small:true, inside:true});
+    },
+    /* Your call: the learner has picked an option. */
+    scenarioFeedback: function(actId, i, best, el){
+      var e = findAct("scenario", actId); if(!e) return;
+      var clips = [best ? "common-good-choice" : "common-not-best", e.base+"-"+"abc"[i]+"-why"];
+      if(!best) clips.push("common-try-another");
+      attach(el, clips, {aria:"Listen to the feedback", small:true, inside:true});
     },
     /* Check your learning: the learner has picked an option. */
     checkFeedback: function(modId, qi, correct, el){
-      var list = correct ? ["common-correct", modId+"-check-"+(qi+1)+"-why"] : ["common-try-again"];
-      if(!ready(list)) return;
-      var b = makeBtn(list, "Listen to the feedback"); b.classList.add("small");
-      el.appendChild(b);
-      if(auto()) play(list, b);
+      attach(el, correct ? ["common-correct", modId+"-check-"+(qi+1)+"-why"] : ["common-try-again"],
+        {aria:"Listen to the feedback", small:true, inside:true});
     },
-    stop: stop
+    /* Final check: a question, or the result. */
+    quizQuestion: function(form, qi, el){
+      attach(el, ["final-"+"ab"[form%2]+"-"+("0"+(qi+1)).slice(-2)], {aria:"Listen to the question", small:true});
+    },
+    quizResult: function(pass, el){
+      attach(el, [pass ? "final-pass" : "final-fail"], {aria:"Listen to your result", small:true, inside:true});
+    },
+    /* Home page and Getting started. */
+    onWizard: function(n){
+      stop(); btn = null;
+      Array.prototype.forEach.call(document.querySelectorAll("#welcome .listen-bar"), function(x){ x.remove(); });
+      var clips = n===0 ? ["home"] : n===1 ? [GOOGLE_MODE ? "setup-about-google" : "setup-about"] : n===2 ? ["setup-sector"] : ["setup-level"];
+      var anchor = n===0 ? document.querySelector("#wiz0 .hero-sub") : document.querySelector("#wiz"+n+" h2");
+      if(anchor) attach(anchor, clips, {toggle:true, autoplay: n!==0});
+    }
   };
 })();

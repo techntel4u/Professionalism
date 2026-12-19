@@ -155,6 +155,7 @@ function wireScenario(id, options, moduleId){
     var btn=e.target.closest(".option"); if(!btn) return;
     state.picks[id]=parseInt(btn.getAttribute("data-opt"),10);
     showScenarioPick(root,options,state.picks[id]); saveProgress();
+    if(window.Narr) Narr.scenarioFeedback(id,state.picks[id],options[state.picks[id]].best,root.querySelector(".feedback"));
     checkModuleComplete(moduleId); refreshGate();
   });
 }
@@ -297,6 +298,7 @@ function renderScreen(){
   var i=state.current, m=MODULES[i], k=state.pos[m.id], n=currentScreens.length, sc=currentScreens[k];
   var isLast=k===n-1;
   var nextLabel = !isLast ? "Next" : (i<6 ? "Start Module "+(i+2) : (i===6 ? "Go to the final check" : ""));
+  if(window.Narr) Narr.stop();
   var html='<div class="screen-top"><span>'+(i<7?("Module "+(i+1)+" of 7"):"Final check")+'</span><span>'+(k+1)+' / '+n+'</span></div>'
     +'<div class="q-bar thin"><span style="width:'+Math.round((k+1)/n*100)+'%"></span></div>'
     +'<h2 id="screenTitle" tabindex="-1">'+esc(sc.t)+'</h2>'
@@ -374,6 +376,7 @@ function renderQuiz(){
       +'<p class="q-text">'+esc(item.q)+'</p><div class="options">'
       +item.options.map(function(o,oi){return '<button type="button" class="option" data-quiz="'+oi+'"><span class="letter">'+"ABC"[oi]+'</span>'+esc(o)+'</button>';}).join("")
       +'</div>';
+    if(window.Narr) Narr.quizQuestion(state.quizForm||0, qi, area.querySelector(".q-text"));
     area.querySelector(".options").addEventListener("click",function(e){
       var b=e.target.closest("[data-quiz]"); if(!b) return;
       state.quizAnswers[qi]=parseInt(b.getAttribute("data-quiz"),10);
@@ -391,6 +394,7 @@ function renderQuiz(){
         var c=state.quizAnswers[qi]===item.answer;
         return '<div class="review-item '+(c?"good":"warn")+'"><p><b>'+(qi+1)+'. '+esc(item.q)+'</b></p><p>'+(c?"✓ ":"✕ ")+'Answer: '+esc(item.options[item.answer])+'</p><p class="muted">'+esc(item.why)+'</p></div>';
       }).join("")+'</details>';
+    if(window.Narr) Narr.quizResult(true, area.querySelector(".result"));
   } else {
     var missed={};
     Q.forEach(function(item,qi){ if(state.quizAnswers[qi]!==item.answer) missed[item.mod]=true; });
@@ -399,6 +403,7 @@ function renderQuiz(){
       +Object.keys(missed).map(function(m){return '<button type="button" class="btn secondary" data-nav="'+m+'">Module '+(parseInt(m,10)+1)+': '+esc(MODULES[m].title)+'</button>';}).join("")
       +'</div><p>When you&#39;re ready, try again with a different set of questions.</p>'
       +'<button type="button" class="btn" id="retakeBtn">Try again with new questions</button>';
+    if(window.Narr) Narr.quizResult(false, area.querySelector(".result"));
     $("retakeBtn").addEventListener("click",function(){
       state.quizAnswers={}; state.quizScore=null; state.quizAttempts=(state.quizAttempts||0)+1;
       state.quizForm=((state.quizForm||0)+1)%QUIZ_FORMS.length; saveProgress(); renderScreen();
@@ -556,6 +561,7 @@ function wizTo(n){
   for(var i=0;i<4;i++) $("wiz"+i).hidden=(i!==n);
   window.scrollTo({top:0,left:0,behavior:"instant"});
   var h=$("wiz"+n).querySelector("h1,h2"); if(h){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
+  if(window.Narr) Narr.onWizard(n);
   if(n===1){ if(!GOOGLE_MODE) $("learnerName").focus(); else if(state.email && !$("detailsBlock").hidden) $("personCode").focus(); }
 }
 function showWelcome(){
@@ -585,7 +591,7 @@ function refreshStart(){
   $("startBtn").disabled=!(state.sector && state.level);
 }
 function startCourse(){
-  $("welcome").hidden=true; $("course").hidden=false;
+  $("welcome").hidden=true; $("course").hidden=false; if(window.Narr) Narr.stop();
   buildNav(); showModule(state.current||0);
 }
 function init(){
