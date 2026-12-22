@@ -8,7 +8,9 @@ This takes about 10 minutes and only needs doing once.
 
 ## 1. Add the script to the sheet
 
-1. Open the Google Sheet **Professionalism Programme completions** in your college Google Drive.
+1. Open the Google Sheet **Course completions** in your college Google Drive. Digital Literacy in the Age of AI and the
+   Professionalism Programme share this one sheet and one Web app URL. Each row says which course it is and which
+   academic year (1 August to 31 July) it was recorded in.
 2. Go to **Extensions > Apps Script**.
 3. Delete anything in the editor, paste in everything from `Code.gs` in this folder, and click **Save**.
 
