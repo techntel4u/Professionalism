@@ -9,7 +9,9 @@ function freshState(){
 var state = freshState();
 var SAVE_BASE = "professionalism-programme-v4";
 /* Google sign-in is on when a client ID is set in js/config.js. */
-var GOOGLE_MODE = !!(window.COURSE_CONFIG && COURSE_CONFIG.googleClientId);
+var GOOGLE_MODE = !!(window.COURSE_CONFIG && COURSE_CONFIG.googleClientId) &&
+  (COURSE_CONFIG.signIn !== "test" || /[?&]signin=test\b/.test(location.search));
+function allowedDomains(){ return String(COURSE_CONFIG.allowedDomain||"").toLowerCase().split(/[\s,]+/).map(function(d){ return d.replace(/^@/,""); }).filter(Boolean); }
 /* Each signed-in account gets its own saved progress, so shared computers don't mix learners up. */
 function saveKey(email){ email=(email===undefined?state.email:email)||""; return email ? SAVE_BASE+":"+email.toLowerCase() : SAVE_BASE; }
 function saveProgress(){
@@ -510,10 +512,11 @@ function decodeJwt(token){
 function onGoogleSignIn(resp){
   var p=decodeJwt(resp && resp.credential), msg=$("signInMsg");
   if(!p || !p.email){ msg.textContent="Sign-in didn't work. Please try again."; msg.hidden=false; return; }
-  var dom=(COURSE_CONFIG.allowedDomain||"").toLowerCase().replace(/^@/,"");
+  var doms=allowedDomains();
   var email=String(p.email).toLowerCase();
-  if(dom && (p.hd||"").toLowerCase()!==dom && email.slice(-(dom.length+1))!=="@"+dom){
-    msg.textContent="Please sign in with your college Google account (ending @"+dom+").";
+  var ok=!doms.length || doms.some(function(d){ return (p.hd||"").toLowerCase()===d || email.slice(-(d.length+1))==="@"+d; });
+  if(!ok){
+    msg.textContent="Please sign in with your college Google account (ending @"+doms[0]+").";
     msg.hidden=false;
     if(window.google && google.accounts) google.accounts.id.disableAutoSelect();
     return;
@@ -559,7 +562,7 @@ function setUpGoogle(){
   sc.src="https://accounts.google.com/gsi/client"; sc.async=true; sc.defer=true;
   sc.onload=function(){
     var opts={client_id:COURSE_CONFIG.googleClientId, callback:onGoogleSignIn, auto_select:false, cancel_on_tap_outside:true};
-    if(COURSE_CONFIG.allowedDomain) opts.hd=COURSE_CONFIG.allowedDomain.replace(/^@/,"");
+    if(allowedDomains().length===1) opts.hd=allowedDomains()[0];
     google.accounts.id.initialize(opts);
     google.accounts.id.renderButton($("gsiButton"),{theme:"filled_blue",size:"large",shape:"pill",text:"signin_with",width:280});
   };
