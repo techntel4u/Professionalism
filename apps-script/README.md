@@ -19,11 +19,11 @@ This takes about 10 minutes and only needs doing once.
 1. Click **Deploy > New deployment**.
 2. Next to "Select type", click the cog and choose **Web app**.
 3. Set **Execute as** to **Me**, and **Who has access** to **Anyone within City of Wolverhampton College**.
-   ("Anyone" lets employers outside the college check a certificate. They only ever see a name, course area and date.)
+   The courses open the script as a page in a new tab, so it works for anyone signed in to a college Google account.
+   Learners press "Save to my college record" on their certificate. To prove a certificate to an employer, the learner
+   opens their check link while signed in. The Email column is the account Google says is signed in.
 4. Click **Deploy**, allow the permissions Google asks for, and copy the **Web app URL**. It ends in `/exec`.
 
-If "Anyone" isn't offered, your Google Workspace admin has blocked public web apps. Ask IT Services to allow it for
-this script.
 
 ## 3. Tell the course about it
 
