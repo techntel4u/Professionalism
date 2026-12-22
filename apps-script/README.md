@@ -40,6 +40,11 @@ certificate. Marketing can find it in the Page's admin view (it's the number in 
 
 - Each completion adds one row to the first tab, including email and person code for tracking.
   The checking page never shows those.
+- For the Professionalism Programme, the last three columns show the CORE commitments the learner chose, each starting with
+  its CORE skill. If they change their choices and press "Save again", their row is updated.
+  The checking page never shows them.
+- After changing `Code.gs`, go to **Deploy > Manage deployments**, click the pencil, choose **New version**, then **Deploy**.
+  This keeps the same Web app URL.
 - To withdraw a certificate, change its **Status** from `Valid` to `Revoked`.
 - Learners who finished before checking was switched on are saved the next time they open their certificate.
 - The sheet holds personal data about learners, some under 18. Keep it shared only with staff who need it,

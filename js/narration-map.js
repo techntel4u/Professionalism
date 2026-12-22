@@ -1017,7 +1017,7 @@ var NARRATION_MAP = {
 ]
 },
 {
-"t": "Choose three commitments",
+"t": "My CORE commitments",
 "clips": [
 "final-commitments"
 ]

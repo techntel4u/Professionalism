@@ -18,5 +18,5 @@ var COURSE_CONFIG = {
                          While empty, LinkedIn shows the college name as text. */
   credentialEndpoint: "https://script.google.com/a/macros/wolvcoll.ac.uk/s/AKfycbwIpQKB6k-YK4u-yj54L1ltAOk-62Tc1_rtNjWAoyDjzvOY-S7M-j2aKXBnfM6KmjLw/exec",
   linkedinOrgId: "",
-  siteUrl: "https://techntel4u.github.io/Professionalism-/"
+  siteUrl: "https://techntel4u.github.io/Professionalism/"
 };

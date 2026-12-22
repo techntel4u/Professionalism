@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>Professionalism Programme | City of Wolverhampton College</title>
-<link rel="stylesheet" href="css/styles.css?v=20261222g" />
+<link rel="stylesheet" href="css/styles.css?v=20261222i" />
 </head>
 <body>
 <div class="wrap">
@@ -66,7 +66,7 @@
       <label class="f" id="codeBlock">Your person code <small>Numbers only. Ask your tutor if you're not sure what it is.</small>
         <input type="text" id="personCode" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Person code" />
       </label>
-      <p class="muted small-print">Your name, email and person code are kept in this browser and shown on your certificate.</p>
+      <p class="muted small-print">Your details and progress are kept in this browser, and your details go on your certificate. At the end, when you press 'Save to my college record', your name, email, person code, sector, level, score, completion date and three CORE commitments are sent to the college's completions list.</p>
     </div>
     <div class="mod-nav"><button type="button" class="btn secondary" data-wiz="0">← Back</button><button type="button" class="btn" data-wiz="2" id="wiz1Next" disabled>Next →</button></div>
   </div>
@@ -83,7 +83,40 @@
     <p class="wiz-step">Getting started · 3 of 3</p>
     <h2>What level are you studying at?</h2>
     <div class="level-grid" id="levelGrid" role="group" aria-label="Choose your level"></div>
-    <div class="mod-nav"><button type="button" class="btn secondary" data-wiz="2">← Back</button><button type="button" class="btn amber" id="startBtn" disabled>Start Module 1 →</button></div>
+    <div class="mod-nav"><button type="button" class="btn secondary" data-wiz="2">← Back</button><button type="button" class="btn amber" id="startBtn" disabled>Next →</button></div>
+  </div>
+
+  <!-- Our CORE commitment: three screens between the set-up questions and Module 1 -->
+  <div class="wiz panel" id="wiz4" hidden>
+    <p class="wiz-step">Our CORE commitment · 1 of 3</p>
+    <h2>What is CORE?</h2>
+    <img class="core-banner" src="assets/images/core-banner.webp" width="1280" height="193" alt="City of Wolverhampton College CORE Skills Framework" />
+    <div class="core-what">
+    <img class="core-wheel" src="assets/images/core-wheel.webp" width="570" height="570" alt="The CORE Skills wheel. Communication: conversation skills, active listening, clear written interactions. Ownership: accountability, time management, self-motivation. Resilience: managing well-being, growth mindset, adaptability. Entrepreneurship: problem solving, thinking creatively, using initiative." />
+    <div>
+    <p class="point-text">CORE is four skills that employers look for. You'll develop them in every course at City of Wolverhampton College, whatever your subject or level.</p>
+    <p class="point-text">That's why CORE is on your lanyard.</p>
+    <div class="glossary" id="coreKeyWord" hidden><div><b>Develop</b>To get better at something over time.</div></div>
+    </div></div>
+    <div class="mod-nav"><button type="button" class="btn secondary" data-wiz="3" id="coreBack">← Back</button><button type="button" class="btn" data-wiz="5">Next →</button></div>
+  </div>
+
+  <div class="wiz panel" id="wiz5" hidden>
+    <p class="wiz-step">Our CORE commitment · 2 of 3</p>
+    <h2>What CORE means for you</h2>
+    <ul class="core-list" id="coreList"></ul>
+    <div class="mod-nav"><button type="button" class="btn secondary" data-wiz="4">← Back</button><button type="button" class="btn" data-wiz="6">Next →</button></div>
+  </div>
+
+  <div class="wiz panel" id="wiz6" hidden>
+    <p class="wiz-step">Our CORE commitment · 3 of 3</p>
+    <h2>Our commitment to each other</h2>
+    <img class="core-group" src="assets/images/core-group.webp" width="800" height="452" alt="A diverse group of students, one of them a wheelchair user, talking together around a table in a classroom" />
+    <div class="promise">
+      <section class="promise-college"><h3>The college will:</h3><ul id="coreCollege"></ul></section>
+      <section class="promise-me"><h3>I will:</h3><ul id="coreMe"></ul></section>
+    </div>
+    <div class="mod-nav"><button type="button" class="btn secondary" data-wiz="5">← Back</button><button type="button" class="btn amber big" id="coreInBtn">I'm in →</button></div>
   </div>
 </section>
 
@@ -100,6 +133,10 @@
       </div>
       <p class="progress-note" id="progressNote"></p>
       <ul class="nav-list" id="navList"></ul>
+      <div class="finished-links" id="finishedLinks" hidden>
+        <button type="button" class="btn secondary small" id="myCertBtn">My certificate</button>
+        <button type="button" class="btn secondary small" id="myCoreBtn">Our CORE commitment</button>
+      </div>
       <button type="button" class="link-btn" id="changeBtn">Change my sector or level</button>
       <button type="button" class="link-btn" id="sideSignOut" hidden>Sign out</button>
     </div>
@@ -109,13 +146,13 @@
 
 <footer class="page">Professionalism Programme. Made by BLT (Business Learning Technology), City of Wolverhampton College. <a href="tutor.html">Tutor guide</a></footer>
 </div>
-<script src="js/config.js?v=20261222g"></script>
-<script src="js/data.js?v=20261222g"></script>
-<script src="js/narration-files.js?v=20261222g"></script>
-<script src="js/narration-map.js?v=20261222g"></script>
-<script src="js/audio.js?v=20261222g"></script>
-<script src="js/modules.js?v=20261222g"></script>
-<script src="js/badge.js?v=20261222g"></script>
-<script src="js/app.js?v=20261222g"></script>
+<script src="js/config.js?v=20261222i"></script>
+<script src="js/data.js?v=20261222i"></script>
+<script src="js/narration-files.js?v=20261222i"></script>
+<script src="js/narration-map.js?v=20261222i"></script>
+<script src="js/audio.js?v=20261222i"></script>
+<script src="js/modules.js?v=20261222i"></script>
+<script src="js/badge.js?v=20261222i"></script>
+<script src="js/app.js?v=20261222i"></script>
 </body>
 </html>

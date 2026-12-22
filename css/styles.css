@@ -505,3 +505,35 @@ body{font-size:18px}
 .verify-result.bad{background:var(--bad-bg);border:2px solid var(--bad)}
 .verify-result.warn{background:var(--warn-bg);border:2px solid var(--warn)}
 .verify-result .vr-head{font-weight:900;font-size:1.2rem;color:var(--good);margin:0 0 6px}
+
+/* Our CORE commitment: colours taken from the college's CORE Skills wheel */
+.core-c{--core:#dbb94d}.core-o{--core:#f5a36f}.core-r{--core:#f9c174}.core-e{--core:#c9c8cb}
+.core-banner{display:block;width:100%;height:auto;margin:14px 0 22px;border-radius:14px}
+.core-what{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+.core-wheel{width:100%;height:auto;display:block;background:#fff;border-radius:50%}
+@media(max-width:700px){.core-what{grid-template-columns:1fr;gap:18px}.core-wheel{max-width:360px;margin:0 auto}}
+.core-letter{flex:none;width:56px;height:56px;border-radius:50%;background:#2f2033;color:var(--core,#dbb94d);display:grid;place-items:center;font-size:1.8rem;font-weight:900;line-height:1}
+.core-list{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.core-list li{background:var(--core);color:#2f2033;border-radius:18px;overflow:hidden}
+.core-list img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}
+.core-card{display:flex;gap:16px;padding:16px 18px 20px}
+.core-list h3{font-size:1.25rem;font-weight:800}
+.core-means{margin:4px 0;font-size:1.12rem;font-weight:600}
+.core-looks{margin:0}
+.core-group{display:block;width:100%;height:auto;max-height:340px;object-fit:cover;object-position:50% 45%;border-radius:18px;margin-top:14px}
+.promise{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:14px}
+.promise section{border-radius:18px;padding:20px 24px}
+.promise-college{background:#2f2033;color:#fff}
+.promise-college h3{color:#dbb94d}
+.promise-me{background:#dbb94d;color:#2f2033}
+.promise h3{font-size:1.35rem;font-weight:800}
+.promise ul{list-style:none;margin:12px 0 0;padding:0;font-size:1.1rem}
+.promise li{display:flex;gap:12px;margin:12px 0;line-height:1.4}
+.promise .ico{flex:none;font-size:1.5rem;line-height:1.1}
+#wiz4 .mod-nav,#wiz5 .mod-nav,#wiz6 .mod-nav{margin-top:26px}
+.pledge-group{margin-top:20px}
+.pledge-group h3{display:flex;align-items:center;gap:12px;font-size:1.15rem;font-weight:800;background:var(--core);color:#2f2033;border-radius:14px;padding:8px 12px}
+.pledge-group .core-letter{width:38px;height:38px;font-size:1.2rem}
+.pledge-group .pledge-grid{margin:10px 0 0}
+.pledge-group .pledge[aria-pressed="true"]{border-color:var(--core);background:var(--core);color:#2f2033}
+.finished-links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}

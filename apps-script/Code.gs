@@ -17,7 +17,8 @@
  * The academic year runs from 1 August to 31 July, so a completion in March 2027 is in 2026-27.
  */
 var HEADERS = ['Recorded at', 'Academic year', 'Course', 'Credential ID', 'Name', 'Email', 'Person code', 'Course area', 'Level',
-               'Completed on', 'Final check score', 'Status', 'Starting check', 'Catch-ups shown', 'Recaps'];
+               'Completed on', 'Final check score', 'Status', 'Starting check', 'Catch-ups shown', 'Recaps',
+               'CORE commitment 1', 'CORE commitment 2', 'CORE commitment 3'];   // add new columns at the end only
 var COURSES = { DL: 'Digital Literacy in the Age of AI', PP: 'Professionalism Programme' };
 var ID_PATTERN = /^CWC-(DL|PP)-[A-Z2-9]{6}$/;
 var COL = {};
@@ -29,8 +30,12 @@ function sheet_() {
     sh.appendRow(HEADERS);
     sh.setFrozenRows(1);
     sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold');
-  } else if (sh.getLastRow() === 1) {
-    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);   // headers only so far: bring them up to date
+  } else {
+    if (sh.getMaxColumns() < HEADERS.length) sh.insertColumnsAfter(sh.getMaxColumns(), HEADERS.length - sh.getMaxColumns());
+    var top = sh.getRange(1, 1, 1, HEADERS.length);
+    if (sh.getLastRow() === 1 || top.getValues()[0][HEADERS.length - 1] === '') {
+      top.setValues([HEADERS]).setFontWeight('bold');   // bring the headings up to date when columns are added
+    }
   }
   return sh;
 }
@@ -45,6 +50,12 @@ function clean_(v, max) {
   v = String(v == null ? '' : v).replace(/[\r\n\t]+/g, ' ').trim();
   if (/^[=+\-@]/.test(v)) v = "'" + v;   // stop text being read as a spreadsheet formula
   return v.slice(0, max || 120);
+}
+
+/* The three CORE commitments chosen in the Professionalism Programme. Blank for other courses. */
+function commitments_(d) {
+  var c = Array.isArray(d.commitments) ? d.commitments : [];
+  return [0, 1, 2].map(function (i) { return clean_(c[i], 150); });
 }
 
 function findRow_(sh, id) {
@@ -97,13 +108,20 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     var sh = sheet_();
-    if (!findRow_(sh, id)) {
+    var row = findRow_(sh, id), chosen = commitments_(d);
+    if (row) {
+      // Saved again: update the commitments, but only for the learner whose record it is.
+      var owner = String(sh.getRange(row, COL['Email'] + 1).getValue()).toLowerCase();
+      if (chosen[0] && signedIn && owner === signedIn.toLowerCase()) {
+        sh.getRange(row, COL['CORE commitment 1'] + 1, 1, 3).setValues([chosen]);
+      }
+    } else {
       var now = new Date();
       sh.appendRow([
         now, academicYear_(now), COURSES[m[1]], id, clean_(d.name), clean_(signedIn || d.email), clean_(d.personCode, 30),
         clean_(d.sector), clean_(d.level), clean_(d.completed, 10), Number(d.score) || '', 'Valid',
         clean_(d.startCheck), clean_(d.catchUps, 300), clean_(d.recaps, 5)
-      ]);
+      ].concat(chosen));
     }
   } finally {
     lock.releaseLock();

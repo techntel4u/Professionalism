@@ -4,7 +4,7 @@ function freshState(){
   return {sector:null, level:null, name:"", email:"", personCode:"", current:0, pos:{}, done:{}, picks:{},
     reflections:{}, stretch:{}, pledges:[], quizScore:null, quizAnswers:{}, quizAttempts:0,
     quizForm:0, qcDone:{}, selfStart:{}, selfEnd:{},
-    readAloud:false, completedOn:"", completedISO:"", credentialId:"", credentialSent:false};
+    readAloud:false, coreIn:false, completedOn:"", completedISO:"", credentialId:"", credentialSent:false};
 }
 var state = freshState();
 var SAVE_BASE = "professionalism-programme-v4";
@@ -351,6 +351,7 @@ function updateProgress(){
     b.classList.toggle("done",!!d);
     b.querySelector(".tick").textContent=d?"✓":(i<7?i+1:"★");
   });
+  $("finishedLinks").hidden=!state.done.final;
   $("barTitle").textContent=MODULES[state.current].title;
 }
 function closeMenu(){ var sd=$("side"); if(sd){ sd.classList.remove("open"); $("menuToggle").setAttribute("aria-expanded","false"); } }
@@ -365,7 +366,7 @@ function finalScreens(){
       gate:function(){ return state.quizScore!==null && state.quizScore>=PASS_MARK; }},
     {t:"Rate yourself again", html:'<p>The same five habits as at the start. Be honest.</p><div id="selfEndBox"></div>',
       act:"selfEnd", wire:function(){ wireSelfRating("selfEndBox","selfEnd",refreshGate); }, gate:function(){ return selfComplete(state.selfEnd); }},
-    {t:"Choose three commitments", act:"pledges", html:pledgeHtml(), wire:wirePledges, gate:function(){ return state.pledges.length===3; }},
+    {t:"My CORE commitments", act:"pledges", html:pledgeHtml(), wire:wirePledges, gate:function(){ return state.pledges.length===3; }},
     {t:"Your certificate", html:'<div id="certArea"></div>', wire:renderCertificate}
   ];
 }
@@ -415,8 +416,11 @@ function renderQuiz(){
 }
 function pledgeHtml(){
   return '<p>Pick the three that will make the biggest difference for you.</p>'
-    +'<div class="pledge-grid" id="pledgeGrid">'+PLEDGES.map(function(p,i){
-      return '<button type="button" class="pledge" data-pledge="'+i+'" aria-pressed="'+(state.pledges.indexOf(i)>=0)+'">'+esc(p)+'</button>';
+    +'<div id="pledgeGrid">'+CORE.map(function(c){
+      return '<section class="pledge-group core-'+c.letter.toLowerCase()+'"><h3><span class="core-letter" aria-hidden="true">'+c.letter+'</span>'+esc(c.name)+'</h3>'
+        +'<div class="pledge-grid">'+c.pledges.map(function(i){
+          return '<button type="button" class="pledge" data-pledge="'+i+'" aria-pressed="'+(state.pledges.indexOf(i)>=0)+'">'+esc(PLEDGES[i])+'</button>';
+        }).join("")+'</div></section>';
     }).join("")+'</div><p class="score-line" id="pledgeCount" role="status">'+state.pledges.length+' of 3 chosen</p>';
 }
 function wirePledges(){
@@ -438,7 +442,7 @@ function certChecks(){
     {ok:state.quizScore!==null && state.quizScore>=PASS_MARK, label:"Pass the final check", go:7, act:"quiz"},
     {ok:selfComplete(state.selfStart), label:"Rate yourself at the start of Module 1", go:0, act:"selfStart"},
     {ok:selfComplete(state.selfEnd), label:"Rate yourself at the end", go:7, act:"selfEnd"},
-    {ok:state.pledges.length===3, label:"Choose three commitments", go:7, act:"pledges"}
+    {ok:state.pledges.length===3, label:"Choose your three CORE commitments", go:7, act:"pledges"}
   ];
 }
 function jumpTo(mod, act){
@@ -484,7 +488,10 @@ function renderCertificate(){
     +'<div class="cf-seal"><div><b>Passed</b><span>Final check</span><span>'+state.quizScore+' / 14</span></div></div>'
     +'<div class="cf-sign"><div class="cf-val">&nbsp;</div><div class="cf-line"></div><div class="cf-lab">Tutor signature</div></div>'
     +'</div>'+(state.credentialId?'<div class="cf-id">Credential ID '+esc(state.credentialId)+'</div>':'')+'</div></div>'
-    +'<div class="summary-print"><h3>How I rated myself</h3><ul>'
+    +'<div class="summary-print"><h3>My CORE commitments</h3><ul class="core-chosen">'
+    +CORE.map(function(c){ return c.pledges.filter(function(i){ return state.pledges.indexOf(i)>=0; }).map(function(i){
+      return '<li><b>'+esc(c.name)+':</b> '+esc(PLEDGES[i])+'</li>'; }).join(""); }).join("")
+    +'</ul><h3>How I rated myself</h3><ul>'
     +SELF_HABITS.map(function(h,i){return '<li>'+esc(h.split(":")[0])+': '+RATE_LABELS[state.selfStart[i]]+' at the start, '+RATE_LABELS[state.selfEnd[i]].toLowerCase()+' at the end'+'</li>';}).join("")
     +'</ul><h3>What I wrote</h3>'
     +MODULES.slice(0,7).map(function(m,i){
@@ -494,7 +501,7 @@ function renderCertificate(){
     +'<div id="sharePanel"></div>'
     +(name?'':'<label class="f">Add your name to the certificate<input type="text" id="certName" autocomplete="name" placeholder="Your full name"></label>')
     +'<div class="final-actions"><button type="button" class="btn amber" id="printBtn">Print or save as PDF</button></div>'
-    +'<p class="muted">Show your certificate to your tutor. Keep your three commitments somewhere you will see them, and look back at them at half-term.</p>';
+    +'<p class="muted">Show your certificate to your tutor. Keep your three CORE commitments somewhere you will see them, and look back at them at half-term.</p>';
   if($("certName")) $("certName").addEventListener("change",function(){ state.name=this.value.trim(); saveProgress(); renderCertificate(); updateProgress(); });
   $("printBtn").addEventListener("click",function(){ window.print(); });
   if(window.Badge) Badge.renderShare($("sharePanel"));
@@ -576,7 +583,10 @@ function setUpGoogle(){
 
 /* ================= WELCOME (one step at a time) ================= */
 function wizTo(n){
-  for(var i=0;i<4;i++) $("wiz"+i).hidden=(i!==n);
+  for(var i=0;i<7;i++) $("wiz"+i).hidden=(i!==n);
+  /* Read again from the menu after finishing: Back and the last button both return to the course. */
+  if(n===4){ $("coreBack").hidden=!!state.coreIn; $("coreInBtn").textContent=state.coreIn?"Back to the course →":"I'm in →"; }
+  if(n===4) $("coreKeyWord").hidden=state.level!=="foundation";
   window.scrollTo({top:0,left:0,behavior:"instant"});
   var h=$("wiz"+n).querySelector("h1,h2"); if(h){ h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); }
   if(window.Narr) Narr.onWizard(n);
@@ -608,6 +618,15 @@ function refreshStart(){
   $("sectorNext").disabled=!state.sector;
   $("startBtn").disabled=!(state.sector && state.level);
 }
+/* Everyone sees the CORE commitment once, including learners who started before it was added. */
+function beginCourse(){ if(state.coreIn) startCourse(); else wizTo(4); }
+function fillCore(){
+  $("coreList").innerHTML=CORE.map(function(c){
+    return '<li class="core-'+c.letter.toLowerCase()+'"><img src="assets/images/'+c.img+'" width="1280" height="720" alt="'+esc(c.alt)+'"><div class="core-card"><span class="core-letter" aria-hidden="true">'+c.letter+'</span><div><h3>'+esc(c.name)+'</h3><p class="core-means">'+esc(c.means)+'</p><p class="core-looks">'+esc(c.looks)+'</p></div></div></li>';
+  }).join("");
+  function items(a){ return a.map(function(x){ return '<li><span class="ico" aria-hidden="true">'+x[0]+"</span><span>"+esc(x[1])+"</span></li>"; }).join(""); }
+  $("coreCollege").innerHTML=items(CORE_COLLEGE); $("coreMe").innerHTML=items(CORE_ME);
+}
 function startCourse(){
   $("welcome").hidden=true; $("course").hidden=false; if(window.Narr) Narr.stop();
   buildNav(); showModule(state.current||0);
@@ -624,7 +643,7 @@ function init(){
   $("personCode").addEventListener("keydown",function(e){ if(e.key==="Enter" && !$("wiz1Next").disabled) wizTo(2); });
   $("signOutBtn").addEventListener("click",signOut);
   $("sideSignOut").addEventListener("click",function(){ saveProgress(); signOut(); });
-  $("resumeHereBtn").addEventListener("click",startCourse);
+  $("resumeHereBtn").addEventListener("click",beginCourse);
   $("restartHereBtn").addEventListener("click",function(){ clearProgress(); showSignedIn(); wizTo(1); });
   $("sectorGrid").addEventListener("click",function(e){
     var b=e.target.closest("[data-sector]"); if(!b) return;
@@ -639,9 +658,12 @@ function init(){
     refreshStart(); saveProgress();
   });
   $("learnerName").addEventListener("input",function(){ state.name=this.value.trim(); saveProgress(); });
-  $("startBtn").addEventListener("click",startCourse);
-  $("resumeBtn").addEventListener("click",startCourse);
+  $("startBtn").addEventListener("click",beginCourse);
+  $("coreInBtn").addEventListener("click",function(){ state.coreIn=true; saveProgress(); startCourse(); });
+  $("resumeBtn").addEventListener("click",beginCourse);
   $("resumeClear").addEventListener("click",function(){ clearProgress(); showWelcome(); });
+  $("myCertBtn").addEventListener("click",function(){ showModule(7,"last"); });
+  $("myCoreBtn").addEventListener("click",function(){ saveProgress(); $("course").hidden=true; $("welcome").hidden=false; wizTo(4); });
   $("changeBtn").addEventListener("click",function(){ saveProgress(); showWelcome(); wizTo(2); });
   $("navList").addEventListener("click",function(e){
     var b=e.target.closest("[data-nav]"); if(!b) return;
@@ -660,6 +682,7 @@ function init(){
       Array.prototype.forEach.call(document.querySelectorAll("audio"),function(a){ if(a!==e.target && !a.paused) a.pause(); });
     }
   },true);
+  fillCore();
   showWelcome();
 }
 if($("welcome")) init();

@@ -30,7 +30,7 @@ function tutorPack(){
   L.push("");
   L.push("The certificate appears once all seven modules are complete, the final check is passed, both self-ratings are done and three commitments are chosen. Learners print it or save it as a PDF. The printout also includes their self-ratings and written responses, so you can keep it as evidence.");
   L.push("");
-  L.push("When Google sign-in is switched on, learners sign in with their college Google account and enter their person code, and both appear on the certificate. Nothing is sent to Moodle or any other college system. The certificate shows that a learner completed this college programme. It isn't an external qualification. The skills names follow the Skills Builder Universal Framework, but Skills Builder and Skills England haven't endorsed the course.");
+  L.push("When Google sign-in is switched on, learners sign in with their college Google account and enter their person code, and both appear on the certificate. At the end, when a learner presses 'Save to my college record', their name, email, person code, sector, level, score, completion date and three CORE commitments are sent to the college's completions list. Nothing is sent to Moodle. The certificate shows that a learner completed this college programme. It isn't an external qualification. The skills names follow the Skills Builder Universal Framework, but Skills Builder and Skills England haven't endorsed the course.");
   MODULES.slice(0,7).forEach(function(m,i){
     var r=RENDER[m.id]();
     L.push("");
@@ -75,8 +75,8 @@ function tutorPack(){
   L.push("Learners rate each habit as "+RATE_LABELS.join(", ").toLowerCase()+".");
   SELF_HABITS.forEach(function(h){ L.push("- "+h); });
   L.push("");
-  L.push("## Commitments (learners choose three)");
-  PLEDGES.forEach(function(p){ L.push("- "+p); });
+  L.push("## My CORE commitments (learners choose three)");
+  CORE.forEach(function(c){ c.pledges.forEach(function(i){ L.push("- "+c.name+": "+PLEDGES[i]); }); });
   L.push("");
   L.push("## Sector standards");
   SECTORS.forEach(function(x){

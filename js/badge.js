@@ -24,9 +24,15 @@ var Badge = (function(){
     var s = sector() || {}, d = {
       action:"record", id:state.credentialId, name:state.name||"", email:state.email||"",
       personCode:state.personCode||"", sector:s.label||"", level:levelLabel(), completed:state.completedISO||"",
-      score:state.quizScore};
+      score:state.quizScore, commitments:chosenCommitments()};
     if(typeof startCheckSummary==="function"){ var c = startCheckSummary(); d.startCheck = c.check; d.catchUps = c.catchUps; d.recaps = c.recaps; }
     return JSON.stringify(d);
+  }
+  /* The three choices, in CORE order, e.g. "Resilience: I will take feedback calmly and act on it." */
+  function chosenCommitments(){
+    var out = [];
+    CORE.forEach(function(c){ c.pledges.forEach(function(i){ if(state.pledges.indexOf(i)>=0) out.push(c.name+": "+PLEDGES[i]); }); });
+    return out;
   }
   function saveToCollege(){
     if(!CFG.credentialEndpoint || !state.credentialId) return;
@@ -102,7 +108,7 @@ var Badge = (function(){
     if(!el || !state.credentialId) return;
     el.innerHTML = (CFG.credentialEndpoint ? '<section class="share-panel save-panel" aria-labelledby="saveTitle">'
       + '<h3 id="saveTitle">Save to your college record</h3>'
-      + '<p>This adds your certificate to the college\'s records, so you can prove it\'s genuine later. '
+      + '<p>This adds your certificate to the college\'s records, so you can prove it\'s genuine later. It also saves your three CORE commitments, so your tutor can talk about them with you. '
       + 'It opens in a new tab. If Google asks, sign in with your college account, then come back and press the button again.</p>'
       + '<button type="button" class="btn amber" id="saveRecord">'+(state.credentialSent?'Save again':'Save to my college record')+'</button>'
       + '<p class="muted small-print" id="saveMsg" role="status">'+(state.credentialSent?'You\'ve already pressed this. If the new tab said "Saved", you\'re done.':'')+'</p>'

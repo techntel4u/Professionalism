@@ -275,8 +275,32 @@ var PLEDGES = [
  "I will keep private information private, online and off.",
  "I will own my mistakes straight away and put them right.",
  "I will check my emails before I send them.",
- "I will leave shared spaces clean and ready for the next person."
+ "I will leave shared spaces clean and ready for the next person.",
+ "I will ask for help early if I'm struggling.",
+ "I will stay calm and adapt when plans change.",
+ "I will keep trying when something is hard, and look for another way.",
+ "I will suggest a fix when I spot a problem.",
+ "I will ask what else needs doing when I finish a task."
 ];
+/* The college's CORE skills. pledges = positions in PLEDGES (0 = the first one).
+   Learners' choices are saved by position, so add new commitments at the end and don't reorder. */
+var CORE = [
+ {letter:"C", name:"Communication", means:"I listen, and I speak and write clearly.",
+  looks:"You check you've understood before you start.",
+  img:"upset-customer.webp", alt:"A student at a reception desk listening calmly to a customer", pledges:[2,4,5,10]},
+ {letter:"O", name:"Ownership", means:"I do what I said I'd do.",
+  looks:"You phone ahead when your bus is cancelled.",
+  img:"reliability.webp", alt:"A student at a bus stop phoning ahead", pledges:[0,1,3,8,9,11]},
+ {letter:"R", name:"Resilience", means:"I keep going, and I ask for help when I need it.",
+  looks:"You use feedback to do it better next time.",
+  img:"feedback-teamwork.webp", alt:"A student taking notes while a supervisor gives feedback", pledges:[6,12,13,14]},
+ {letter:"E", name:"Entrepreneurship", means:"I spot problems and try ideas.",
+  looks:"You suggest a fix instead of waiting for someone else.",
+  img:"hazard.webp", alt:"A student in hi-vis showing his supervisor a trailing cable and a spill", pledges:[7,15,16]}
+];
+var CORE_COLLEGE = [["📚","build CORE into your lessons and tutorials"],["🤝","talk with you one-to-one and set personal targets"],
+ ["🌍","offer visits, trips and guest speakers"],["📅","help you see your progress three times a year"]];
+var CORE_ME = [["💼","practise my CORE skills in class, on placement and at work"],["✅","be honest when I rate myself"],["🙋","ask for help early"]];
 
 /* Video scripts for tutors to film or animate. Not shown to learners. */
 function getVideo(i,s){

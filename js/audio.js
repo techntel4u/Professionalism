@@ -159,9 +159,9 @@ var Narr = (function(){
     onWizard: function(n){
       stop(); btn = null;
       Array.prototype.forEach.call(document.querySelectorAll("#welcome .listen-bar"), function(x){ x.remove(); });
-      var clips = n===0 ? ["home"] : n===1 ? [GOOGLE_MODE ? "setup-about-google" : "setup-about"] : n===2 ? ["setup-sector"] : ["setup-level"];
+      var clips = n===0 ? ["home"] : n===1 ? [GOOGLE_MODE ? "setup-about-google" : "setup-about"] : n===2 ? ["setup-sector"] : n===3 ? ["setup-level"] : n===4 ? ["core-1",{clip:"core-1-keyword",level:"foundation"}] : ["core-"+(n-3)];
       var anchor = n===0 ? document.querySelector("#wiz0 .hero-sub") : document.querySelector("#wiz"+n+" h2");
-      if(anchor) attach(anchor, clips, {toggle:true, autoplay: n!==0});
+      if(anchor) attach(anchor, clips, {toggle: n<4 || ready(clips), autoplay: n!==0});
     }
   };
 })();
