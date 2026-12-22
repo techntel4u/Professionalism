@@ -10,7 +10,7 @@
 var COURSE_CONFIG = {
   googleClientId: "110867537581-3g7097qtvu5dudb68eo5ufnbpsr0892p.apps.googleusercontent.com",
   allowedDomain: "students.wolvcoll.ac.uk, wolvcoll.ac.uk",
-  signIn: "test",
+  signIn: "on",
   /* Completion record and badge checking (see apps-script/README.md).
      credentialEndpoint: the Web app URL of the Apps Script attached to the completions Google Sheet.
                          While empty, badges and certificates still work but can't be checked online.
