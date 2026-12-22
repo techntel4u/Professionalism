@@ -18,7 +18,7 @@ This takes about 10 minutes and only needs doing once.
 
 1. Click **Deploy > New deployment**.
 2. Next to "Select type", click the cog and choose **Web app**.
-3. Set **Execute as** to **Me**, and **Who has access** to **Anyone**.
+3. Set **Execute as** to **Me**, and **Who has access** to **Anyone within City of Wolverhampton College**.
    ("Anyone" lets employers outside the college check a certificate. They only ever see a name, course area and date.)
 4. Click **Deploy**, allow the permissions Google asks for, and copy the **Web app URL**. It ends in `/exec`.
 

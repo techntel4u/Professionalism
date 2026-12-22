@@ -18,26 +18,28 @@ var Badge = (function(){
   function site(){ return CFG.siteUrl || (location.origin + location.pathname.replace(/[^/]*$/, "")); }
   function verifyUrl(){ return site() + "verify.html?id=" + encodeURIComponent(state.credentialId); }
 
-  /* Send the completion record once (only when an endpoint is set). */
-  function send(){
-    if(!CFG.credentialEndpoint || state.credentialSent || !state.credentialId) return;
-    var s = sector() || {};
-    var body = JSON.stringify({
+  /* Save the completion record. The college script only lets in people signed in to a college Google account,
+     so it opens as a page in a new tab (with a form, so no personal details go in the address). */
+  function completionData(){
+    var s = sector() || {}, d = {
       action:"record", id:state.credentialId, name:state.name||"", email:state.email||"",
       personCode:state.personCode||"", sector:s.label||"", level:levelLabel(), completed:state.completedISO||"",
-      score:state.quizScore
-    });
-    try{
-      fetch(CFG.credentialEndpoint, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body:body})
-        .then(function(){ state.credentialSent = true; saveProgress(); })
-        .catch(function(){ /* try again next time the certificate is opened */ });
-    }catch(e){}
+      score:state.quizScore};
+    if(typeof startCheckSummary==="function"){ var c = startCheckSummary(); d.startCheck = c.check; d.catchUps = c.catchUps; d.recaps = c.recaps; }
+    return JSON.stringify(d);
+  }
+  function saveToCollege(){
+    if(!CFG.credentialEndpoint || !state.credentialId) return;
+    var f = document.createElement("form");
+    f.method = "post"; f.action = CFG.credentialEndpoint; f.target = "_blank"; f.style.display = "none";
+    var i = document.createElement("input"); i.type = "hidden"; i.name = "data"; i.value = completionData();
+    f.appendChild(i); document.body.appendChild(f); f.submit(); f.remove();
+    state.credentialSent = true; saveProgress();
   }
 
   function ensureCredential(){
     if(!state.credentialId) state.credentialId = newId();
     if(!state.completedISO) state.completedISO = new Date().toISOString().slice(0,10);
-    send();
   }
 
   /* ---------- badge image ---------- */
@@ -98,7 +100,14 @@ var Badge = (function(){
 
   function renderShare(el){
     if(!el || !state.credentialId) return;
-    el.innerHTML = '<section class="share-panel" aria-labelledby="shareTitle">'
+    el.innerHTML = (CFG.credentialEndpoint ? '<section class="share-panel save-panel" aria-labelledby="saveTitle">'
+      + '<h3 id="saveTitle">Save to your college record</h3>'
+      + '<p>This adds your certificate to the college\'s records, so you can prove it\'s genuine later. '
+      + 'It opens in a new tab. If Google asks, sign in with your college account, then come back and press the button again.</p>'
+      + '<button type="button" class="btn amber" id="saveRecord">'+(state.credentialSent?'Save again':'Save to my college record')+'</button>'
+      + '<p class="muted small-print" id="saveMsg" role="status">'+(state.credentialSent?'You\'ve already pressed this. If the new tab said "Saved", you\'re done.':'')+'</p>'
+      + '</section>' : '')
+      + '<section class="share-panel" aria-labelledby="shareTitle">'
       + '<h3 id="shareTitle">Share your achievement (optional)</h3>'
       + '<p>Download your digital badge to post on social media, or add your certificate to LinkedIn. Employers can check it with your credential ID.</p>'
       + '<div class="share-grid"><img id="badgeImg" alt="Your Professionalism Programme digital badge" width="600" height="600">'
@@ -125,6 +134,11 @@ var Badge = (function(){
             text:"I've completed the Professionalism Programme at City of Wolverhampton College. Check it: "+verifyUrl()}).catch(function(){});
         });
       });
+    });
+    var sv = document.getElementById("saveRecord");
+    if(sv) sv.addEventListener("click", function(){
+      saveToCollege(); sv.textContent = "Save again";
+      document.getElementById("saveMsg").textContent = "A new tab has opened. If it says \"Saved\", you're done. If it asked you to sign in, come back and press the button again.";
     });
     document.getElementById("badgeCopy").addEventListener("click", function(){
       var msg = document.getElementById("badgeMsg"), link = verifyUrl();
