@@ -36,7 +36,8 @@ function sheet_() {
 }
 
 function academicYear_(d) {
-  var y = d.getFullYear(), start = d.getMonth() >= 7 ? y : y - 1;   // August is month 7
+  var ym = Utilities.formatDate(d, 'Europe/London', 'yyyy-MM').split('-');   // UK time, whatever the script's own time zone
+  var y = Number(ym[0]), start = Number(ym[1]) >= 8 ? y : y - 1;
   return start + '-' + String(start + 1).slice(2);
 }
 
