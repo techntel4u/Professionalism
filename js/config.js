@@ -16,7 +16,7 @@ var COURSE_CONFIG = {
                          While empty, badges and certificates still work but can't be checked online.
      linkedinOrgId:      the number of the college's LinkedIn Page, so LinkedIn shows the college logo.
                          While empty, LinkedIn shows the college name as text. */
-  credentialEndpoint: "https://script.google.com/macros/s/AKfycbwIpQKB6k-YK4u-yj54L1ltAOk-62Tc1_rtNjWAoyDjzvOY-S7M-j2aKXBnfM6KmjLw/exec",
+  credentialEndpoint: "",   /* waiting for IT to allow the Apps Script to be reached from outside the college */
   linkedinOrgId: "",
   siteUrl: "https://techntel4u.github.io/Professionalism-/"
 };
