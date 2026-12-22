@@ -537,7 +537,7 @@ function showSignedIn(){
   if(signed){
     $("whoName").textContent=state.name||state.email;
     $("whoEmail").textContent=state.name?"("+state.email+")":"";
-    $("personCode").value=state.personCode||"";
+    state.personCode=String(state.personCode||"").replace(/\D/g,""); $("personCode").value=state.personCode;
   }
   var resume=signed && hasStarted();
   $("resumeHere").hidden=!resume;
@@ -585,7 +585,7 @@ function wizTo(n){
 function showWelcome(){
   $("course").hidden=true; $("welcome").hidden=false;
   $("learnerName").value=state.name||"";
-  $("personCode").value=state.personCode||"";
+  state.personCode=String(state.personCode||"").replace(/\D/g,""); $("personCode").value=state.personCode;
   if(GOOGLE_MODE) showSignedIn();
   $("sectorGrid").innerHTML=SECTORS.map(function(s){
     return '<button type="button" class="sector" data-sector="'+s.id+'" aria-pressed="'+(state.sector===s.id)+'">'
@@ -620,7 +620,7 @@ function init(){
     wizTo(parseInt(b.getAttribute("data-wiz"),10));
   });
   $("learnerName").addEventListener("keydown",function(e){ if(e.key==="Enter") $("personCode").focus(); });
-  $("personCode").addEventListener("input",function(){ state.personCode=this.value.trim(); saveProgress(); refreshStart(); });
+  $("personCode").addEventListener("input",function(){ var d=this.value.replace(/\D/g,""); if(d!==this.value) this.value=d; state.personCode=d; saveProgress(); refreshStart(); });
   $("personCode").addEventListener("keydown",function(e){ if(e.key==="Enter" && !$("wiz1Next").disabled) wizTo(2); });
   $("signOutBtn").addEventListener("click",signOut);
   $("sideSignOut").addEventListener("click",function(){ saveProgress(); signOut(); });
