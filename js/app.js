@@ -272,8 +272,9 @@ function quickCheckScreens(i){
   });
 }
 /* Make it yours: needs a real answer before Next (December 2026). Entry level needs fewer words. */
+function reflectMin(){ return state.level==="foundation"?8:12; }
 function reflectProblem(v){
-  v=String(v||"").trim(); var min=state.level==="foundation"?8:12;
+  v=String(v||"").trim(); var min=reflectMin();
   var words=v.match(/[A-Za-z\u00C0-\u024F']+/g)||[];
   var real=words.filter(function(w){ return w.length>=2 && /[aeiouy]/i.test(w) && !/(.)\1\1/i.test(w) && !/^(asdf|qwer|zxcv|sdf|jkl)/i.test(w); });
   var uniq={}; real.forEach(function(w){ uniq[w.toLowerCase()]=1; });
@@ -290,12 +291,12 @@ function taskScreens(i, r){
   else if(prompt){
     var key="reflect-"+id;
     if(!(moduleRequirements[id]||[]).some(function(q){ return q.id===key; })) (moduleRequirements[id]=moduleRequirements[id]||[]).push({id:key,count:1});
-    out.push({t:"Make it yours", act:key, clips:[clipPre()+id+"-make-it-yours"+(isY2()?"":"-v2")], html:'<p class="point-text">'+esc(prompt)+'</p>'
+    out.push({t:"Make it yours", act:key, clips:[clipPre()+id+"-make-it-yours"+(isY2()?"-v2":"-v3")], html:'<p class="point-text">'+esc(prompt)+'</p>'
     +(state.level==="foundation"&&t?'<div class="starters"><b>Need a start?</b> '+esc(t.task)+'</div>':'')
     +'<label class="sr" for="reflect_'+id+'">Your answer</label>'
-    +'<textarea id="reflect_'+id+'" data-reflect="'+id+'" aria-describedby="reflectNote_'+id+'" placeholder="Write a few sentences…">'+esc(state.reflections[id]||"")+'</textarea>'
-    +'<p class="field-hint" id="reflectNote_'+id+'" aria-live="polite"></p>'
-    +'<p class="muted">It saves as you type and goes in your learning record, which you can choose to share with your tutor.</p>',
+    +'<p class="min-words" id="reflectMin_'+id+'"><b>Write at least '+reflectMin()+' words.</b> It saves as you type and goes in your learning record, which you can choose to share with your tutor.</p>'
+    +'<textarea id="reflect_'+id+'" data-reflect="'+id+'" aria-describedby="reflectMin_'+id+' reflectNote_'+id+'" placeholder="Write a few sentences…">'+esc(state.reflections[id]||"")+'</textarea>'
+    +'<p class="field-hint" id="reflectNote_'+id+'" aria-live="polite"></p>',
     gate:function(){ return !reflectProblem(state.reflections[id]); },
     wire:function(){
       var el=document.querySelector("[data-reflect]"), note=$("reflectNote_"+id), touched=false;

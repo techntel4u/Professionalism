@@ -576,3 +576,5 @@ body{font-size:18px}
   body.printing-cert .certificate{break-after:auto!important;page-break-after:auto!important}
   body.printing-cert #certArea > *:not(.print-area){display:none!important}
 }
+
+.min-words{margin:.4rem 0 0;font-size:.95rem;color:var(--ink,#1d2433)}
