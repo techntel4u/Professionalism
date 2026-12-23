@@ -537,3 +537,42 @@ body{font-size:18px}
 .pledge-group .pledge-grid{margin:10px 0 0}
 .pledge-group .pledge[aria-pressed="true"]{border-color:var(--core);background:var(--core);color:#2f2033}
 .finished-links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+
+/* ===== December 2026: merged tip screens, Do it now, recall and the learning record ===== */
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.card-list{display:grid;gap:10px;margin:12px 0}
+.card-item{background:var(--chip);border-radius:12px;padding:12px 16px;border-left:5px solid var(--teal)}
+.card-item b{display:block;font-size:1.02rem;margin-bottom:2px}
+.card-item p{margin:0}
+.doit-badge{display:inline-block;background:var(--amber);color:#16283c;font-weight:800;border-radius:999px;padding:4px 14px;font-size:.85rem;letter-spacing:.03em;text-transform:uppercase}
+.doit-scen{background:var(--chip);border-radius:12px;padding:10px 14px;margin:8px 0}
+.doit-scen b{display:block}
+.module input[type=text],.module textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+.module textarea{min-height:5em}
+/* The hint always has its own line, so the page doesn't jump when one appears (a click on a tick box below would miss). */
+.field-hint{margin:4px 0 8px;font-size:.92rem;font-weight:600;color:#8a4b00;min-height:1.45em;line-height:1.45}
+.needs-work{border-color:#b3540a!important}
+@media (prefers-color-scheme: dark){ .field-hint{color:#f2b46b} }
+.checklist-ticks{display:grid;gap:6px;margin:8px 0 12px}
+.check-item{display:flex;gap:10px;align-items:flex-start;background:var(--chip);border-radius:10px;padding:10px 12px;cursor:pointer}
+.check-item input{width:22px;height:22px;flex:none;margin-top:2px}
+.act-row{margin:10px 0}
+.feedback .fb-audio:empty{display:none}
+.record-box{margin:18px 0;border:1px solid var(--line);border-radius:12px;padding:10px 16px;background:var(--card)}
+.record-box summary{font-weight:800;cursor:pointer;padding:6px 0}
+.record-print .sum-item{margin:10px 0;padding-top:8px;border-top:1px solid var(--line)}
+/* Certificate on a plain white background (December 2026) */
+.certificate{background:#fff!important;border:1px solid #d9dee5!important}
+.certificate .cf-inner{background:#fff!important}
+@media print{
+  .certificate{border:0!important;background:#fff!important}
+  body.printing-cert #recordBox, body.printing-cert #sharePanel, body.printing-cert .record-box{display:none!important}
+  body.printing-record .print-area, body.printing-record #sharePanel{display:none!important}
+  body.printing-record .record-box{display:block!important;border:0!important;padding:0!important}
+  body.printing-record .record-box summary, body.printing-record #printRecordBtn, body.printing-record .record-box > p.muted{display:none!important}
+}
+@media print{ @page record{size:A4 portrait;margin:15mm} body.printing-record .record-box{page:record} }
+@media print{
+  body.printing-cert .certificate{break-after:auto!important;page-break-after:auto!important}
+  body.printing-cert #certArea > *:not(.print-area){display:none!important}
+}

@@ -53,11 +53,15 @@ var Narr = (function(){
       if(c && typeof c==="object"){ if(c.level===state.level) out.push(c.clip); return; }
       if(c==="@sector") out.push("sector-trust-"+sectorId());
       else if(c==="@reliability") out.push("sector-reliability-"+sectorId());
-      else if(c==="@presentation") out.push("sector-presentation-"+sectorId());
+      else if(c==="@presentation") out.push("sector-presentation-"+sectorId()+(sectorId()==="health"?"-v2":""));   /* Health's dress code was corrected in December 2026 */
       else if(c==="@cert") out.push(state.done && state.done.final ? "final-cert-ready" : "final-cert-not-ready");
       else out.push(c);
     });
-    return out;
+    return out.map(function(n){
+      if(window.CLIP_BY_SECTOR && CLIP_BY_SECTOR[n]) n = n+"-"+sectorId();
+      else if(window.CLIP_BY_ENTRY && CLIP_BY_ENTRY[n] && state.level==="foundation") n = n+"-entry";
+      return (window.CLIP_ALIAS && CLIP_ALIAS[n]) || n;
+    });
   }
   function ready(clips){ return clips.length>0 && clips.every(function(n){ return have[n]; }); }
   function entryFor(modId, sc){
@@ -116,42 +120,50 @@ var Narr = (function(){
     /* After each module screen is drawn. */
     onScreen: function(modId, sc){
       var title = document.getElementById("screenTitle"); if(!title) return;
-      var e = entryFor(modId, sc), clips = e ? e.clips : [];
+      /* A screen with its own clips (new or changed in December 2026, or Level 3 Year 2) uses those;
+         others are found by title in the narration map. */
+      var e = sc.clips ? null : entryFor(modId, sc), clips = sc.clips ? sc.clips : (e ? e.clips : []);
+      var tp = TRYIT_CLIPS[sc.act] || (e && e.tryit ? e.tp : null);
       var busy = status!=="idle";   /* something started while the screen was being drawn */
       var b = attach(title, clips, {toggle:true, autoplay:false});
       if(!b || !auto() || sc.t==="Final check") return;
-      if(e && e.tryit){   /* Try it: the intro, then the statement on screen */
+      if(tp){   /* Try it: the intro, then the statement on screen */
         var c = document.querySelector(".act-body .q-count"), m = c && /Statement (\d+) of/.exec(c.textContent);
-        var more = m ? [e.tp+"-"+("0"+m[1]).slice(-2)] : [];
+        var more = m ? [tp+"-"+("0"+m[1]).slice(-2)] : [];
         start(clips.concat(more), b); return;
       }
       if(!busy) start(clips, b);
     },
     /* Try it: a statement has just been shown. */
     statement: function(actId, i, el){
-      var e = findAct("tryit", actId); if(!e) return;
-      attach(el, [e.tp+"-"+("0"+(i+1)).slice(-2)], {aria:"Listen to the statement", small:true});
+      var e = findAct("tryit", actId), tp = TRYIT_CLIPS[actId] || (e && e.tp); if(!tp) return;
+      attach(el, [tp+"-"+("0"+(i+1)).slice(-2)], {aria:"Listen to the statement", small:true});
     },
     tryitFeedback: function(actId, i, correct, pro, el){
-      var e = findAct("tryit", actId); if(!e) return;
+      var e = findAct("tryit", actId), tp = TRYIT_CLIPS[actId] || (e && e.tp); if(!tp) return;
       var first = correct ? (pro ? "common-right-do" : "common-right-dont") : (pro ? "common-notquite-do" : "common-notquite-dont");
-      attach(el, [first, e.tp+"-"+("0"+(i+1)).slice(-2)+"-why"], {aria:"Listen to the feedback", small:true, inside:true});
+      attach(el, [first, tp+"-"+("0"+(i+1)).slice(-2)+"-why"], {aria:"Listen to the feedback", small:true, inside:true});
     },
     /* Your call: the learner has picked an option. */
     scenarioFeedback: function(actId, i, best, el){
-      var e = findAct("scenario", actId); if(!e) return;
-      var clips = [best ? "common-good-choice" : "common-not-best", e.base+"-"+"abc"[i]+"-why"];
+      var e = findAct("scenario", actId), base = SCN_CLIPS[actId] || (e && e.base); if(!base) return;
+      var clips = [best ? "common-good-choice" : "common-not-best", base+"-"+"abc"[i]+"-why"];
       if(!best) clips.push("common-try-another");
       attach(el, clips, {aria:"Listen to the feedback", small:true, inside:true});
     },
     /* Check your learning: the learner has picked an option. */
-    checkFeedback: function(modId, qi, correct, el){
-      attach(el, correct ? ["common-correct", modId+"-check-"+(qi+1)+"-why"] : ["common-try-again"],
+    checkFeedback: function(clip, correct, el){
+      attach(el, correct ? ["common-correct", clip+"-why"] : ["common-try-again"],
         {aria:"Listen to the feedback", small:true, inside:true});
     },
     /* Final check: a question, or the result. */
     quizQuestion: function(form, qi, el){
-      attach(el, ["final-"+"ab"[form%2]+"-"+("0"+(qi+1)).slice(-2)], {aria:"Listen to the question", small:true});
+      var it=(quizForms()[form%2]||[])[qi]||{};
+      attach(el, [clipPre()+"final-"+"ab"[form%2]+"-"+("0"+(qi+1)).slice(-2)+((!isY2() && it.v)?"-v2":"")], {aria:"Listen to the question", small:true});
+    },
+    /* Feedback from the December 2026 activities (Do it now, Remember Module N?). */
+    feedbackBar: function(at, clips, play){
+      attach(at, clips, {aria:"Listen to the feedback", small:true, inside:true, autoplay:!!play});
     },
     quizResult: function(pass, el){
       attach(el, [pass ? "final-pass" : "final-fail"], {aria:"Listen to your result", small:true, inside:true});
@@ -160,7 +172,7 @@ var Narr = (function(){
     onWizard: function(n){
       stop(); btn = null;
       Array.prototype.forEach.call(document.querySelectorAll("#welcome .listen-bar"), function(x){ x.remove(); });
-      var clips = n===0 ? ["home"] : n===1 ? [GOOGLE_MODE ? "setup-about-google" : "setup-about"] : n===2 ? ["setup-sector"] : n===3 ? ["setup-level"] : n===4 ? ["core-1",{clip:"core-1-keyword",level:"foundation"}] : ["core-"+(n-3)];
+      var clips = n===0 ? ["home"] : n===1 ? [GOOGLE_MODE ? "setup-about-google" : "setup-about"] : n===2 ? ["setup-sector"] : n===3 ? ["setup-level-v2"] : n===4 ? ["core-1",{clip:"core-1-keyword",level:"foundation"}] : ["core-"+(n-3)];
       var anchor = n===0 ? document.querySelector("#wiz0 .hero-sub") : document.querySelector("#wiz"+n+" h2");
       var hb = anchor ? attach(anchor, clips, {toggle: n<4 || ready(clips), autoplay: n!==0}) : null;
       /* The welcome on screen 1 plays by itself for every learner, once per visit (December 2026).

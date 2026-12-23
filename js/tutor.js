@@ -20,52 +20,60 @@ function tutorPack(){
   L.push("- who helps with IT accounts and passwords");
   L.push("");
   L.push("## How the course works");
-  L.push("Learners give their name, sector (14 to choose from) and level, then work through seven modules and a final check. It takes about 80 minutes. Progress saves in the browser on the device they use, so they can stop and come back.");
+  L.push("Learners sign in, give their person code, choose their sector (14 to choose from) and level, then work through seven modules and a final check. It takes about 80 minutes. Progress saves in the browser and, when they're signed in, to their college account, so they can carry on from any college computer.");
   L.push("");
-  L.push("Every module follows the same order. It starts with an introduction, then short screens with one idea each, then activities, two quick-check questions and one written response called 'Make it yours'. Learners can't move past a question until they've answered it. A module counts as complete when its activities and quick checks are done. The written response is encouraged but not required.");
+  L.push("There are four levels: Entry level to Level 2, Level 3 Year 1, Level 3 Year 2 and Level 4 to HND. Level 3 Year 2 has its own content for second-years: their sector's professional standards, references, deadlines, raising concerns, writing to employers and universities, their online profile, leading and giving feedback, confidentiality and safeguarding, honest work in final assessments, and applications, interviews and offers. Each level keeps its own progress, so a learner moving from Year 1 to Year 2 starts Year 2 fresh without losing Year 1.");
   L.push("");
-  L.push("Learners at Entry level to Level 2 see key words at the start of each module and get sentence starters for their written response. Level 3 and Level 4 to HND learners get an optional stretch task.");
+  L.push("Each module has its own running order, so learners can't predict what's coming next. Every module has an introduction, teaching screens, activities (Your call, Try it), two quick-check questions, a short review and either a Do it now task or Make it yours. From Module 2, a 'Remember Module N?' question brings back something from earlier. Learners can't move past a question until they've answered it correctly.");
   L.push("");
-  L.push("The final check has 14 questions, shown one at a time, and the pass mark is "+PASS_MARK+". Answers lock once chosen and the result appears at the end. Anyone below the pass mark is told which modules to revisit, then retakes on the other question set (sets A and B take turns).");
+  L.push("Do it now tasks are practical: a getting-in plan, an email to their tutor and a STAR example (and, in Level 3 Year 2, a reference request, a deadline plan, an email to an employer, a profile headline, a piece of feedback and a STAR answer with a result). Each box is checked: it must be real words, and some boxes check for what the task asks for, such as a greeting and sign-off in an email, a time in a plan or a result in a STAR answer. They're needed to finish the module. Make it yours is optional.");
   L.push("");
-  L.push("The certificate appears once all seven modules are complete, the final check is passed, both self-ratings are done and three commitments are chosen. Learners print it or save it as a PDF. The printout also includes their self-ratings and written responses, so you can keep it as evidence.");
+  L.push("Learners at Entry level to Level 2 see key words at the start of each module and get sentence starters. Level 3 and Level 4 learners get an optional stretch task.");
   L.push("");
-  L.push("When Google sign-in is switched on, learners sign in with their college Google account and enter their person code, and both appear on the certificate. Their progress is saved to their college account as they go, so they can carry on from any college computer (one row per learner in the college's \"Course progress\" spreadsheet, overwritten each time). When they finish, their name, email, person code, sector, level, score, completion date and three CORE commitments are sent to the college's completions list automatically. If their browser blocks that, a 'Save to my college record' button appears instead. Nothing is sent to Moodle. The certificate shows that a learner completed this college programme. It isn't an external qualification. The skills names follow the Skills Builder Universal Framework, but Skills Builder and Skills England haven't endorsed the course.");
+  L.push("The final check has 14 questions, shown one at a time, and the pass mark is "+PASS_MARK+". Answers lock once chosen and the result appears at the end. Anyone below the pass mark is told which modules to revisit, then retakes on the other question set. The right answers are spread across A, B and C, and wrong answers are written to be believable, so learners can't pass by guessing.");
+  L.push("");
+  L.push("The certificate appears once all seven modules are complete, the final check is passed, both self-ratings are done and three commitments are chosen. It prints on one A4 page and shows only the achievement. A separate learning record holds the learner's commitments, self-ratings and everything they wrote. Learners choose whether to share it with you, so ask to see it if you want it as evidence.");
+  L.push("");
+  L.push("When Google sign-in is switched on, learners sign in with their college Google account and enter their person code, and both appear on the certificate. Their progress is saved to the college's \"Course progress\" spreadsheet (one row per learner, overwritten each time), including their self-ratings and what they wrote. When they finish, their name, email, person code, sector, level, score, completion date and three CORE commitments are sent to the college's completions list automatically. Nothing is sent to Moodle. The certificate shows that a learner completed this college programme. It isn't an external qualification. The skills names follow the Skills Builder Universal Framework, but Skills Builder and Skills England haven't endorsed the course.");
+  var keep={level:state.level, current:state.current};
   MODULES.slice(0,7).forEach(function(m,i){
-    var r=RENDER[m.id]();
+    state.current=i; RENDER_MOD=m.id;
+    var r=(isY2() && RENDER_Y2[m.id]) ? RENDER_Y2[m.id]() : RENDER[m.id](), o=isY2()?OUTCOMES_Y2[m.id]:OUTCOMES[i].outcome;
     L.push("");
-    L.push("## Module "+(i+1)+": "+m.title+" (about "+m.mins+" minutes)");
-    L.push("Learners will be able to "+OUTCOMES[i].outcome+" Skills practised: "+OUTCOMES[i].skills.join(", ")+".");
+    L.push("## Module "+(i+1)+": "+modTitle(i)+" (about "+modMins(i)+" minutes)");
+    L.push("Learners will be able to "+o+(isY2()?"":" Skills practised: "+OUTCOMES[i].skills.join(", ")+"."));
     L.push("");
-    L.push("Screens after the introduction: "+r.screens.map(function(x){return x.t;}).join("; ")+"; then 'What you've learned', the quick check and 'Make it yours'.");
+    L.push("Teaching and activity screens: "+r.screens.map(function(x){return x.t;}).join("; ")+".");
     L.push("");
-    L.push("Written response for all levels: "+REFLECT_PROMPTS[m.id]);
-    var lf=LEVEL_CONTENT[m.id].foundation;
+    if(r.task) L.push("Do it now: "+r.task.t.replace(/^Do it now: /,"")+". "+(DOIT_FIELDS[r.task.act]?DOIT_FIELDS[r.task.act].intro:""));
+    else { var pr=isY2()?REFLECT_Y2[m.id]:REFLECT_PROMPTS[m.id]; if(pr) L.push("Make it yours (optional): "+pr); }
     L.push("");
     L.push("### What you've learned (end-of-module review)");
-    moduleSummary(m.id,s).forEach(function(x){ L.push("- "+x); });
-    L.push("");
-    L.push("### By level");
-    L.push("- Entry level to Level 2 sentence starters: "+lf.task);
-    if(lf.glossary) L.push("- Key words: "+lf.glossary.map(function(g){return g[0]+" ("+g[1].replace(/\.$/,"").toLowerCase()+")";}).join("; "));
-    L.push("- Level 3 stretch task: "+LEVEL_CONTENT[m.id].intermediate.task);
-    L.push("- Level 4 to HND stretch task: "+LEVEL_CONTENT[m.id].higher.task);
+    (isY2()?SUMMARY_Y2[m.id](s):moduleSummary(m.id,s)).forEach(function(x){ L.push("- "+x); });
+    var t=levelTask(m.id);
+    if(state.level==="foundation" && t){ L.push(""); L.push("Sentence starters: "+t.task); if(t.glossary) L.push("Key words: "+t.glossary.map(function(g){return g[0]+" ("+g[1].replace(/\.$/,"").toLowerCase()+")";}).join("; ")); }
+    else if(t && t.task){ L.push(""); L.push("Stretch task (optional): "+t.task); }
     L.push("");
     L.push("### Answers");
-    L.push("Activities: "+ACTIVITY_ANSWERS[i].join(" "));
-    L.push("");
-    L.push("Quick check: "+QUICK_CHECKS[i].map(function(q,qi){return (qi+1)+". "+q.q+" Answer: "+q.options[q.answer]+".";}).join(" "));
-    L.push("");
-    L.push("Ways to use it: "+TUTOR_NOTES[i].reuse);
-    var v=getVideo(i,s);
-    L.push("");
-    L.push("### Video script: "+v.title+" ("+v.dur+")");
-    L.push("This is a script for filming or animating. Caption every spoken line and publish the script as the transcript. Don't film real clients, patients, children or service users.");
-    v.scenes.forEach(function(sc,n){ L.push("- Scene "+(n+1)+". _"+sc[0]+"_ "+sc[1]); });
+    r.screens.forEach(function(x){
+      if(x.options) L.push("- "+x.t+": "+x.options.filter(function(o){return o.best;})[0].text);
+      if(x.items) L.push("- "+x.t+": "+x.items.map(function(it){ return it.text.replace(/\.$/,"")+" ("+(it.pro?"do it":"don't do it")+")"; }).join("; ")+".");
+    });
+    L.push("- Quick check: "+quickChecks()[i].map(function(q,qi){return (qi+1)+". "+q.q+" Answer: "+q.options[q.answer]+".";}).join(" "));
+    if(!isY2()){
+      L.push("");
+      L.push("Ways to use it: "+TUTOR_NOTES[i].reuse);
+      var v=getVideo(i,s);
+      L.push("");
+      L.push("### Video script: "+v.title+" ("+v.dur+")");
+      L.push("This is a script for filming or animating. Caption every spoken line and publish the script as the transcript. Don't film real clients, patients, children or service users.");
+      v.scenes.forEach(function(sc,n){ L.push("- Scene "+(n+1)+". _"+sc[0]+"_ "+sc[1]); });
+    }
   });
+  state.current=keep.current;
   L.push("");
   L.push("## Final check answers (pass mark "+PASS_MARK+" out of 14)");
-  QUIZ_FORMS.forEach(function(form,f){
+  quizForms().forEach(function(form,f){
     L.push("");
     L.push("### Set "+"AB"[f]+(f===0?", used on the first attempt":", used on a retake"));
     form.forEach(function(q,i){ L.push((i+1)+". (Module "+(q.mod+1)+") "+q.q+" Answer: "+q.options[q.answer]+"."); });
@@ -85,6 +93,7 @@ function tutorPack(){
     L.push("- Presentation: "+x.presentation+".");
     L.push("- If someone is late or off: "+x.reliability+".");
     L.push("- What matters most: "+x.trust);
+    var y=SECTOR_Y2[x.id]; if(y){ L.push("- Level 3 Year 2 standards: "+y.std); L.push("- Likely interview question: "+y.iq); L.push("- Concern used in Year 2 Module 3: "+y.concern+"."); }
   });
   L.push("");
   L.push("## Further reading linked in the course");
@@ -112,13 +121,13 @@ function mdToHtml(md){
   return out.join("\n");
 }
 function renderTutor(){
-  state.sector=$("tSector").value; state.level=$("tLevel").value;
+  state.sector=$("tSector").value; state.level=$("tLevel").value; state.current=0;
   $("tutorBody").innerHTML=mdToHtml(tutorPack());
 }
 (function(){
   $("tSector").innerHTML=SECTORS.map(function(s){return '<option value="'+s.id+'">'+esc(s.label)+'</option>';}).join("");
   $("tLevel").innerHTML=LEVELS.map(function(l){return '<option value="'+l.id+'">'+esc(l.label)+'</option>';}).join("");
-  $("tLevel").value="intermediate";
+  $("tLevel").value="l3y2";
   $("tSector").addEventListener("change",renderTutor);
   $("tLevel").addEventListener("change",renderTutor);
   $("tDownload").addEventListener("click",function(){

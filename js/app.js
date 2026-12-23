@@ -4,7 +4,8 @@ function freshState(){
   return {sector:null, level:null, name:"", email:"", personCode:"", current:0, pos:{}, done:{}, picks:{},
     reflections:{}, stretch:{}, pledges:[], quizScore:null, quizAnswers:{}, quizAttempts:0,
     quizForm:0, qcDone:{}, selfStart:{}, selfEnd:{},
-    readAloud:false, coreIn:false, completedOn:"", completedISO:"", credentialId:"", credentialSent:false, recorded:false};
+    readAloud:false, coreIn:false, completedOn:"", completedISO:"", credentialId:"", credentialSent:false, recorded:false,
+    work:{}, byLevel:{}, cv:2};
 }
 var state = freshState();
 var SAVE_BASE = "professionalism-programme-v4";
@@ -30,11 +31,33 @@ function loadProgress(email){
     var raw=localStorage.getItem(saveKey(email)); if(!raw) return false;
     var d=JSON.parse(raw), f=freshState();
     Object.keys(f).forEach(function(k){ if(d[k]!==undefined && d[k]!==null) state[k]=d[k]; });
+    if(d.cv===undefined) state.cv=0;
+    migrateContent();
     return true;
   }catch(e){ return false; }
 }
+/* December 2026: the 'Your call' and quick-check answers moved to different places. Saved picks from before would show
+   the wrong answer, so they're cleared. Finished modules stay finished. */
+function migrateContent(){
+  if(state.cv>=2) return;
+  ["m2sc1","m2sc2","m3listen","m3email","m5fb","m5team","m7star","m7follow"].forEach(function(id){ delete state.picks[id]; });
+  Object.keys(state.picks).forEach(function(k){ if(/^qc-m\d$/.test(k)) delete state.picks[k]; });
+  state.cv=2;
+}
 function hasStarted(){
   return !!(state.sector && state.level && (Object.keys(state.done).length>0 || Object.keys(state.pos).some(function(k){return state.pos[k]>0;}) || state.current>0));
+}
+/* Each level keeps its own progress, so moving from Year 1 to Year 2 never mixes them up or loses either. */
+var LEVEL_KEYS=["current","pos","done","picks","reflections","stretch","pledges","quizScore","quizAnswers","quizAttempts","quizForm","qcDone",
+  "selfStart","selfEnd","work","completedOn","completedISO","credentialId","credentialSent","recorded"];
+function switchLevel(id){
+  if(state.level===id) return;
+  var f=freshState(); state.byLevel=state.byLevel||{};
+  if(state.level){ var keep={}; LEVEL_KEYS.forEach(function(k){ keep[k]=state[k]; }); state.byLevel[state.level]=keep; }
+  var back=state.byLevel[id]||{};
+  LEVEL_KEYS.forEach(function(k){ state[k]=back[k]!==undefined ? back[k] : f[k]; });
+  delete state.byLevel[id];
+  state.level=id; saveProgress();
 }
 /* Start again: wipe this learner's progress but keep who they are. */
 function clearProgress(){
@@ -49,7 +72,17 @@ function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
 function sector(){ return SECTORS.filter(function(s){return s.id===state.sector;})[0]; }
 function levelLabel(){ var l=LEVELS.filter(function(x){return x.id===state.level;})[0]; return l?l.label:""; }
-function levelTask(id){ return (LEVEL_CONTENT[id]||{})[state.level] || (LEVEL_CONTENT[id]||{}).foundation; }
+function levelTask(id){
+  if(isY2()) return {title:"Stretch yourself", task:STRETCH_Y2[id]||""};
+  return (LEVEL_CONTENT[id]||{})[state.level] || (LEVEL_CONTENT[id]||{}).foundation;
+}
+/* Level 3 Year 2 has its own module titles, timings, outcomes, quick checks and final check. */
+function modTitle(i){ var m=MODULES[i]; return (isY2() && MODULE_TITLES_Y2[m.id]) || m.title; }
+function modMins(i){ var m=MODULES[i]; return (isY2() && MODULE_MINS_Y2[m.id]) || m.mins; }
+function quickChecks(){ return isY2() ? QUICK_CHECKS_Y2 : QUICK_CHECKS; }
+function quizForms(){ return isY2() ? QUIZ_FORMS_Y2 : QUIZ_FORMS; }
+/* The recording for a quick check. Changed questions (v:2) have new recordings, so old audio never plays over new words. */
+function qcClip(i, qi){ var it=(quickChecks()[i]||[])[qi]||{}; return clipPre()+MODULES[i].id+"-check-"+(qi+1)+((!isY2() && it.v)?"-v2":""); }
 function sectorBox(html,noLabel){ return '<div class="sector-box">'+(noLabel?'':'<b>In '+esc(sector().label)+':</b>')+html+'</div>'; }
 function figure(src,alt,caption){
   return '<figure class="figure"><img src="'+src+'" width="1280" height="720" loading="lazy" alt="'+esc(alt)+'">'
@@ -172,6 +205,7 @@ function wireScenario(id, options, moduleId){
 /* ================= MODULE COMPLETION ================= */
 var moduleRequirements={};
 function activityDone(req){
+  if(DOIT_FIELDS[req.id]) return doitDone(req.id);
   var p=state.picks[req.id];
   if(p===undefined) return false;
   if(typeof p==="number") return true;
@@ -192,20 +226,25 @@ function checkModuleComplete(moduleId){
 /* ================= STANDARD SCREENS ================= */
 function introScreens(i){
   var m=MODULES[i], o=OUTCOMES[i], t=levelTask(m.id), out=[];
-  out.push({t:m.title, html:'<p class="point-text">'+RENDER_INTRO[i]+'</p>'
-    +(o?'<div class="outcome"><b>In this module you will learn to</b> '+esc(o.outcome)+'</div>':'')
-    +'<p class="muted">About '+m.mins+' minutes.</p>'});
+  var outcome=isY2() ? OUTCOMES_Y2[m.id] : (o && o.outcome);
+  out.push({t:modTitle(i), clips:isY2()?["y2-"+m.id+"-intro"]:undefined, html:'<p class="point-text">'+RENDER_INTRO[i]+'</p>'
+    +(outcome?'<div class="outcome"><b>In this module you will learn to</b> '+esc(outcome)+'</div>':'')
+    +'<p class="muted">About '+modMins(i)+' minutes.</p>'});
   if(i<7 && state.level==="foundation" && t && t.glossary){
     out.push({t:"Key words", html:'<div class="glossary">'+t.glossary.map(function(g){
       return '<div><b>'+esc(g[0])+'</b>'+esc(g[1])+'</div>';
     }).join("")+'</div><p class="muted">If you come across any other new words, ask your tutor.</p>'});
   }
+  /* Everyone rates themselves at the start of Module 1, whatever the running order. */
+  if(i===0) out.push({t:"Before you start: rate yourself", act:"selfStart", clips:["m1-rate-yourself-v2"],
+    html:"<p>Be honest. This isn't marked. It's saved with your progress, and it goes in your learning record at the end, which you can choose to share with your tutor. You'll rate yourself again at the end to see what's changed.</p><div id='selfStartBox'></div>",
+    wire:function(){ wireSelfRating("selfStartBox","selfStart",refreshGate); }, gate:function(){ return selfComplete(state.selfStart); }});
   return out;
 }
 function quickCheckScreens(i){
-  var id=MODULES[i].id, key="qc-"+id;
-  return QUICK_CHECKS[i].map(function(item,qi){
-    return {t:"Check your learning", act:"qc", html:'<p class="q-count">Question '+(qi+1)+' of 2</p><p class="q-text">'+esc(item.q)+'</p>'
+  var id=MODULES[i].id, key=(isY2()?"qcy2-":"qc-")+id;
+  return quickChecks()[i].map(function(item,qi){
+    return {t:"Check your learning", act:"qc", role:"check", clips:[qcClip(i,qi)], html:'<p class="q-count">Question '+(qi+1)+' of 2</p><p class="q-text">'+esc(item.q)+'</p>'
       +'<div class="options" id="qcBox">'+item.options.map(function(o,oi){
         return '<button type="button" class="option" data-opt="'+oi+'"><span class="letter">'+"ABC"[oi]+'</span>'+esc(o)+'</button>'; }).join("")
       +'</div><div class="feedback" role="status" id="qcFb"></div>',
@@ -223,23 +262,25 @@ function quickCheckScreens(i){
         $("qcBox").addEventListener("click",function(e){
           var b=e.target.closest(".option"); if(!b) return;
           var oi=parseInt(b.getAttribute("data-opt"),10); picks(key)[qi]=oi; show(oi);
-          if(window.Narr) Narr.checkFeedback(id,qi,oi===item.answer,$("qcFb"));
-          var all=QUICK_CHECKS[i].every(function(it,n){ return picks(key)[n]===it.answer; });
+          if(window.Narr) Narr.checkFeedback(qcClip(i,qi),oi===item.answer,$("qcFb"));
+          var all=quickChecks()[i].every(function(it,n){ return picks(key)[n]===it.answer; });
           if(all){ state.qcDone[id]=true; checkModuleComplete(id); }
           saveProgress(); refreshGate();
         });
       }};
   });
 }
-function makeItYoursScreens(i){
-  var id=MODULES[i].id, t=levelTask(id), out=[];
-  out.push({t:"Make it yours", html:'<p class="point-text">'+esc(REFLECT_PROMPTS[id])+'</p>'
+/* Do it now (checked, and needed to finish the module) or Make it yours (optional), then the stretch task. */
+function taskScreens(i, r){
+  var id=MODULES[i].id, t=levelTask(id), out=[], prompt=isY2() ? REFLECT_Y2[id] : REFLECT_PROMPTS[id];
+  if(r && r.task) out.push(r.task);
+  else if(prompt) out.push({t:"Make it yours", clips:[clipPre()+id+"-make-it-yours"+(isY2()?"":"-v2")], html:'<p class="point-text">'+esc(prompt)+'</p>'
     +(state.level==="foundation"&&t?'<div class="starters"><b>Need a start?</b> '+esc(t.task)+'</div>':'')
     +'<textarea data-reflect="'+id+'" aria-label="Your answer" placeholder="Write a few sentences…">'+esc(state.reflections[id]||"")+'</textarea>'
-    +'<p class="muted">Saves as you type and goes on your certificate. You can skip it and come back.</p>',
+    +'<p class="muted">Optional. It saves as you type and goes in your learning record, which you can choose to share with your tutor.</p>',
     wire:function(){ var el=document.querySelector("[data-reflect]"); el.addEventListener("input",function(){ state.reflections[id]=el.value; saveProgress(); }); }});
-  if(state.level!=="foundation" && t){
-    out.push({t:"Stretch yourself (optional)", html:'<p class="point-text">'+esc(t.task)+'</p>'
+  if(state.level!=="foundation" && t && t.task){
+    out.push({t:"Stretch yourself (optional)", clips:isY2()?["y2-"+id+"-stretch"]:undefined, html:'<p class="point-text">'+esc(t.task)+'</p>'
       +'<textarea data-stretch="'+id+'" aria-label="Your stretch answer" placeholder="Optional…">'+esc(state.stretch[id]||"")+'</textarea>'
       +'<p class="muted">You can skip this if you want to.</p>',
       wire:function(){ var el=document.querySelector("[data-stretch]"); el.addEventListener("input",function(){ state.stretch[id]=el.value; saveProgress(); }); }});
@@ -247,8 +288,8 @@ function makeItYoursScreens(i){
   return out;
 }
 function summaryScreen(i){
-  var id=MODULES[i].id, list=moduleSummary(id, sector());
-  return {t:"What you've learned", html:"<ul class='summary-list'>"
+  var id=MODULES[i].id, list=isY2() ? SUMMARY_Y2[id](sector()) : moduleSummary(id, sector());
+  return {t:"What you've learned", role:"summary", clips:isY2()?["y2-"+id+"-what-youve-learned"]:(id==="m6"?["m6-what-youve-learned-v2"]:undefined), html:"<ul class='summary-list'>"
     +list.map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("")+"</ul>"};
 }
 function completeScreen(i){
@@ -266,7 +307,7 @@ function completeScreen(i){
       $("nextBtn").hidden=true;
       return;
     }
-    var links=FURTHER_LINKS[i]||[];
+    var links=(isY2() && LINKS_Y2[id]) || FURTHER_LINKS[i]||[];
     area.innerHTML='<div class="done-badge">✓</div><p class="point-text" style="text-align:center">Well done. You have finished Module '+(i+1)+'.</p>'
       +(links.length?'<div class="more"><b>Want to know more? (optional)</b><ul>'+links.map(function(l){
         return '<li><a href="'+l.url+'" target="_blank" rel="noopener noreferrer">'+esc(l.title)+'</a> <span class="muted">('+esc(l.src)+')</span></li>'; }).join("")+'</ul></div>':'');
@@ -278,9 +319,11 @@ var RENDER_INTRO=[];
 function buildScreens(i){
   var m=MODULES[i];
   if(m.id==="final") return finalScreens();
-  var r=RENDER[m.id]();
+  RENDER_MOD=m.id;
+  var r=(isY2() && RENDER_Y2[m.id]) ? RENDER_Y2[m.id]() : RENDER[m.id]();
   RENDER_INTRO[i]=r.intro;
-  return [].concat(introScreens(i), r.screens, [summaryScreen(i)], quickCheckScreens(i), makeItYoursScreens(i), [completeScreen(i)]);
+  if(r.task && r.task.act && !(moduleRequirements[m.id]||[]).some(function(q){ return q.id===r.task.act; })) moduleRequirements[m.id].push({id:r.task.act,count:1});
+  return arrangeModule(i, introScreens(i), r.screens, summaryScreen(i), quickCheckScreens(i), taskScreens(i, r), completeScreen(i));
 }
 
 /* ================= COURSE PLAYER ================= */
@@ -336,12 +379,21 @@ function renderScreen(){
 var ACTIVITY_NAMES={m1classify:"the 'do it or don't?' activity",m2sc1:"the cancelled-bus question",m2sc2:"the 'you're ill' question",
   m3listen:"the 'someone is upset' question",m3email:"the 'which email?' question",m4classify:"the 'dressed and ready?' activity",
   m5fb:"the feedback question",m5team:"the struggling-teammate question",m6classify:"the 'online and honest?' activity",
-  m7star:"the interview-answer question",m7follow:"the after-the-interview question",qc:"the two 'check your learning' questions"};
+  m7star:"the interview-answer question",m7follow:"the after-the-interview question",qc:"the two 'check your learning' questions",
+  m2doit:"the 'getting-in plan' task",m3doit:"the 'email your tutor' task",m7doit:"the STAR example task",
+  y2m1classify:"the 'professional or not?' activity",y2m2sc1:"the extra-shifts question",y2m2sc2:"the late-report question",
+  y2m3concern:"the 'something isn't right' question",y2m3subj:"the subject-line question",y2m4head:"the headline question",
+  y2m5group:"the group-member question",y2m5fb:"the Year 1 learner question",y2m6classify:"the 'safe and honest?' activity",
+  y2m7video:"the video-interview question",y2m7offer:"the two-offers question",
+  y2m1doit:"the reference-request task",y2m2doit:"the deadline plan task",y2m3doit:"the 'write to an employer' task",
+  y2m4doit:"the profile headline task",y2m5doit:"the feedback task",y2m7doit:"the STAR answer task"};
+/* A Do it now task counts as done when its answers pass the checks. */
+function doitDone(id){ var d=DOIT_FIELDS[id]; return !!d && doItComplete(id, d.fields, d.checks); }
 
 /* ================= SIDEBAR ================= */
 function buildNav(){
   $("navList").innerHTML=MODULES.map(function(m,i){
-    return '<li><button type="button" class="nav-btn" data-nav="'+i+'"><span class="tick">'+(i<7?i+1:"★")+'</span><span>'+esc(m.title)+'</span></button></li>';
+    return '<li><button type="button" class="nav-btn" data-nav="'+i+'"><span class="tick">'+(i<7?i+1:"★")+'</span><span>'+esc(i<7?modTitle(i):m.title)+'</span></button></li>';
   }).join("");
 }
 function updateProgress(){
@@ -358,7 +410,7 @@ function updateProgress(){
     b.querySelector(".tick").textContent=d?"✓":(i<7?i+1:"★");
   });
   $("finishedLinks").hidden=!state.done.final;
-  $("barTitle").textContent=MODULES[state.current].title;
+  $("barTitle").textContent=state.current<7?modTitle(state.current):MODULES[state.current].title;
 }
 function closeMenu(){ var sd=$("side"); if(sd){ sd.classList.remove("open"); $("menuToggle").setAttribute("aria-expanded","false"); } }
 
@@ -376,7 +428,7 @@ function finalScreens(){
     {t:"Your certificate", html:'<div id="certArea"></div>', wire:renderCertificate}
   ];
 }
-function currentQuiz(){ return QUIZ_FORMS[(state.quizForm||0)%QUIZ_FORMS.length]; }
+function currentQuiz(){ var F=quizForms(); return F[(state.quizForm||0)%F.length]; }
 function renderQuiz(){
   var Q=currentQuiz(), area=$("quizArea"), n=Object.keys(state.quizAnswers).length;
   if(n<Q.length){
@@ -410,13 +462,13 @@ function renderQuiz(){
     Q.forEach(function(item,qi){ if(state.quizAnswers[qi]!==item.answer) missed[item.mod]=true; });
     area.innerHTML='<div class="result fail"><b>'+right+' out of '+Q.length+'. Not quite this time.</b> You need '+PASS_MARK+' to pass.</div>'
       +'<p>Have another look at these modules:</p><div class="revisit">'
-      +Object.keys(missed).map(function(m){return '<button type="button" class="btn secondary" data-nav="'+m+'">Module '+(parseInt(m,10)+1)+': '+esc(MODULES[m].title)+'</button>';}).join("")
+      +Object.keys(missed).map(function(m){return '<button type="button" class="btn secondary" data-nav="'+m+'">Module '+(parseInt(m,10)+1)+': '+esc(modTitle(parseInt(m,10)))+'</button>';}).join("")
       +'</div><p>When you&#39;re ready, try again with a different set of questions.</p>'
       +'<button type="button" class="btn" id="retakeBtn">Try again with new questions</button>';
     if(window.Narr) Narr.quizResult(false, area.querySelector(".result"));
     $("retakeBtn").addEventListener("click",function(){
       state.quizAnswers={}; state.quizScore=null; state.quizAttempts=(state.quizAttempts||0)+1;
-      state.quizForm=((state.quizForm||0)+1)%QUIZ_FORMS.length; saveProgress(); renderScreen();
+      state.quizForm=((state.quizForm||0)+1)%quizForms().length; saveProgress(); renderScreen();
     });
   }
 }
@@ -494,24 +546,54 @@ function renderCertificate(){
     +'<div class="cf-seal"><div><b>Passed</b><span>Final check</span><span>'+state.quizScore+' / 14</span></div></div>'
     +'<div class="cf-sign"><div class="cf-val">&nbsp;</div><div class="cf-line"></div><div class="cf-lab">Tutor signature</div></div>'
     +'</div>'+(state.credentialId?'<div class="cf-id">Credential ID '+esc(state.credentialId)+'</div>':'')+'</div></div>'
-    +'<div class="summary-print"><h3>My CORE commitments</h3><ul class="core-chosen">'
+    +'</div>'
+    +'<div id="sharePanel"></div>'
+    +(name?'':'<label class="f">Add your name to the certificate<input type="text" id="certName" autocomplete="name" placeholder="Your full name"></label>')
+    +'<div class="final-actions"><button type="button" class="btn amber" id="printBtn">Print or save my certificate</button></div>'
+    +'<details class="record-box" id="recordBox"><summary>My learning record</summary>'
+    +'<p class="muted">Your commitments, ratings and what you wrote. It isn\'t marked. Share it with your tutor if you want to.</p>'
+    +'<div class="record-print">'+recordHtml()+'</div>'
+    +'<button type="button" class="btn secondary" id="printRecordBtn">Print or save my learning record</button></details>'
+    +'<p class="muted">Show your certificate to your tutor. Keep your three CORE commitments somewhere you will see them, and look back at them at half-term.</p>';
+  if($("certName")) $("certName").addEventListener("change",function(){ state.name=this.value.trim(); saveProgress(); renderCertificate(); updateProgress(); });
+  $("printBtn").addEventListener("click",function(){ printOnly("cert"); });
+  $("printRecordBtn").addEventListener("click",function(){ printOnly("record"); });
+  if(window.Badge) Badge.renderShare($("sharePanel"));
+}
+
+/* The learning record: what the learner chose and wrote. Kept separate from the certificate, which shows only the achievement. */
+function recordHtml(){
+  var who=esc(state.name||"")+(state.name?" · ":"")+esc(sector()?sector().label:"")+" · "+esc(levelLabel());
+  var html='<h3>Learning record</h3><p class="muted">'+who+(state.completedOn?" · "+esc(state.completedOn):"")+'</p>'
+    +'<h3>My CORE commitments</h3><ul class="core-chosen">'
     +CORE.map(function(c){ return c.pledges.filter(function(i){ return state.pledges.indexOf(i)>=0; }).map(function(i){
       return '<li><b>'+esc(c.name)+':</b> '+esc(PLEDGES[i])+'</li>'; }).join(""); }).join("")
     +'</ul><h3>How I rated myself</h3><ul>'
-    +SELF_HABITS.map(function(h,i){return '<li>'+esc(h.split(":")[0])+': '+RATE_LABELS[state.selfStart[i]]+' at the start, '+RATE_LABELS[state.selfEnd[i]].toLowerCase()+' at the end'+'</li>';}).join("")
-    +'</ul><h3>What I wrote</h3>'
-    +MODULES.slice(0,7).map(function(m,i){
-      var r=(state.reflections[m.id]||"").trim();
-      return '<div class="sum-item"><b>Module '+(i+1)+': '+esc(m.title)+'</b><p>'+(r?esc(r).replace(/\n/g,"<br>"):'<span class="muted">Nothing written</span>')+'</p></div>';
-    }).join("")+'</div></div>'
-    +'<div id="sharePanel"></div>'
-    +(name?'':'<label class="f">Add your name to the certificate<input type="text" id="certName" autocomplete="name" placeholder="Your full name"></label>')
-    +'<div class="final-actions"><button type="button" class="btn amber" id="printBtn">Print or save as PDF</button></div>'
-    +'<p class="muted">Show your certificate to your tutor. Keep your three CORE commitments somewhere you will see them, and look back at them at half-term.</p>';
-  if($("certName")) $("certName").addEventListener("change",function(){ state.name=this.value.trim(); saveProgress(); renderCertificate(); updateProgress(); });
-  $("printBtn").addEventListener("click",function(){ window.print(); });
-  if(window.Badge) Badge.renderShare($("sharePanel"));
+    +SELF_HABITS.map(function(h,i){ var a=RATE_LABELS[state.selfStart[i]], b=RATE_LABELS[state.selfEnd[i]];
+      return '<li>'+esc(h.split(":")[0])+': '+(a||"not rated")+' at the start, '+(b?b.toLowerCase():"not rated")+' at the end</li>'; }).join("")
+    +'</ul><h3>What I wrote</h3>';
+  MODULES.slice(0,7).forEach(function(m,i){
+    var parts=[], r=(state.reflections[m.id]||"").trim(), st=(state.stretch[m.id]||"").trim();
+    Object.keys(DOIT_FIELDS).forEach(function(id){
+      if(id.replace(/^y2/,"").indexOf(m.id)!==0) return;
+      if(isY2()!==/^y2/.test(id)) return;
+      var w=(state.work||{})[id]; if(!w || !w.f) return;
+      parts.push('<p><b>'+esc(cap(DOIT_FIELDS[id].title.replace(/^Do it now: /,"")))+'</b></p>'+DOIT_FIELDS[id].fields.map(function(f){
+        var v=(w.f[f.k]||"").trim(); return v?'<p><span class="muted">'+esc(f.label)+':</span> '+esc(v).replace(/\n/g,"<br>")+'</p>':''; }).join(""));
+    });
+    if(r) parts.push('<p>'+esc(r).replace(/\n/g,"<br>")+'</p>');
+    if(st) parts.push('<p><span class="muted">Stretch:</span> '+esc(st).replace(/\n/g,"<br>")+'</p>');
+    html+='<div class="sum-item"><b>Module '+(i+1)+': '+esc(modTitle(i))+'</b>'+(parts.length?parts.join(""):'<p class="muted">Nothing written</p>')+'</div>';
+  });
+  return html;
 }
+/* Print only the certificate (one A4 landscape page) or only the learning record. */
+function printOnly(which){
+  if(which==="record" && $("recordBox")) $("recordBox").open=true;
+  document.body.classList.add(which==="record"?"printing-record":"printing-cert");
+  setTimeout(function(){ window.print(); setTimeout(function(){ document.body.classList.remove("printing-record","printing-cert"); }, 300); }, 50);
+}
+window.addEventListener("afterprint",function(){ document.body.classList.remove("printing-record","printing-cert"); });
 
 /* ================= GOOGLE SIGN-IN ================= */
 function decodeJwt(token){
@@ -667,7 +749,7 @@ function init(){
   });
   $("levelGrid").addEventListener("click",function(e){
     var b=e.target.closest("[data-level]"); if(!b) return;
-    state.level=b.getAttribute("data-level");
+    switchLevel(b.getAttribute("data-level"));
     Array.prototype.forEach.call(this.children,function(c){c.setAttribute("aria-pressed",c===b?"true":"false");});
     refreshStart(); saveProgress();
   });

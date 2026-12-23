@@ -22,7 +22,7 @@ var SECTORS = [
   task:"welcoming children and settling them into the morning routine"},
  {id:"health", mono:"HE", label:"Health & Social Care", sub:"NHS, care homes, community support",
   workplaces:"hospitals, care homes and community services", served:"patients and service users", people:"patients, service users and their families",
-  presentation:"the correct uniform, bare below the elbows, name badge on, hair tied back and short, clean nails",
+  presentation:"the correct uniform, bare below the elbows, name badge on, long hair tied back, and short, clean nails",
   reliability:"a patient waits longer for care and colleagues miss their breaks covering for you",
   trust:"Dignity and confidentiality. You treat every person with respect and never share their personal or medical information without permission.",
   task:"supporting a service user with their morning personal care"},
@@ -90,7 +90,8 @@ var SECTORS = [
 
 var LEVELS = [
  {id:"foundation", label:"Entry level to Level 2", sub:"Entry level, ESOL, GCSE, Level 1 and Level 2 courses and traineeships. You'll get key words and sentence starters."},
- {id:"intermediate", label:"Level 3", sub:"T Levels, BTEC and CTEC Level 3, A Levels and advanced apprenticeships."},
+ {id:"intermediate", label:"Level 3, Year 1", sub:"First year of a T Level, BTEC or CTEC Level 3, A Levels or an advanced apprenticeship."},
+ {id:"l3y2", label:"Level 3, Year 2", sub:"Second year of a Level 3 course. Choose this if you did this course last year: it has its own content."},
  {id:"higher", label:"Level 4 to HND", sub:"HNC, HND, HTQ, foundation degrees and higher apprenticeships."}
 ];
 
@@ -115,12 +116,9 @@ var MODULES = [
 /* The one written response at the end of each module (all levels). */
 var REFLECT_PROMPTS = {
  m1:"Which of the five habits are you already good at, and which one will you work on this term? Give a real example.",
- m2:"Write your plan for getting in on time: when you'll leave home, what you'll do if your bus or lift lets you down, and who you'll contact if you're late or ill.",
- m3:"Write a short email to your tutor introducing yourself. Say who you are, what course you're on, one goal for this term and one question you'd like answered. Use the five parts.",
  m4:"What will you wear and bring on a practical or placement day? Go from head to toe. Is there anything you still need to buy or check?",
  m5:"Think about some feedback you've had before, at school, at work or at home. What did you do with it? What would you do now?",
- m6:"Imagine an employer searching for you online. What would they find? Is there anything you'll tidy up this week?",
- m7:"Write one STAR example you could use at an interview, in four short sentences: Situation, Task, Action, Result."
+ m6:"Imagine an employer searching for you online. What would they find? Is there anything you'll tidy up this week?"
 };
 
 var OUTCOMES=[
@@ -165,6 +163,7 @@ var LEVEL_CONTENT={
   intermediate:{title:"Use your judgement",task:"In an interview you're asked a question you can't answer, then asked about a weakness that matters for the job. Write honest answers to both, without bluffing or running yourself down."},
   higher:{title:"Leading others",task:"You're interviewing for a role where you'd manage people. Prepare examples of leading a team, making a difficult ethical call and handling a disagreement with a partner or client. Then write two questions that would show you whether the organisation's values match yours."}}
 };
+Object.keys(LEVEL_CONTENT).forEach(function(m){ LEVEL_CONTENT[m].l3y2={title:"Stretch yourself", task:""}; });
 var SELF_HABITS=["Reliable: I turn up on time and ready","Respectful: I'm polite to everyone","Presentable: my dress, language and workspace suit my sector","Responsible: I own my mistakes and keep private things private","Positive: I take feedback well and help the team"];
 var RATE_LABELS=["Not yet","Sometimes","Usually","Always"];
 
@@ -174,35 +173,35 @@ var RATE_LABELS=["Not yet","Sometimes","Usually","Always"];
 var PASS_MARK=10; /* of 14 */
 var QUIZ_FORMS = [
  [ /* ---- Set A ---- */
-  {mod:0,q:"On placement you finish your task early and nobody has given you anything else. What's the professional thing to do?",
-   options:["Wait quietly until someone notices you've finished","Ask your supervisor what would help most next, or offer to help a colleague","Start a task you've seen other people do, without checking first"],answer:1,
+  {v:2,mod:0,q:"On placement you finish your task early and nobody has given you anything else. What's the professional thing to do?",
+   options:["Wait quietly until someone notices you've finished","Ask your supervisor what would help most next, or offer to help a colleague","Start on a task you've seen other people do, so you look busy, without checking first"],answer:1,
    why:"Check first, then help. Starting something without checking can be unsafe, and waiting around looks like you've lost interest (Module 1)."},
   {mod:0,q:"A cleaner and a senior manager walk into the room at the same time. What does professional courtesy look like?",
    options:["Greeting them both in the same friendly way","Greeting the manager first because they're more senior","Greeting neither so you don't interrupt your work"],answer:0,
    why:"Being respectful applies to everyone, whatever their job title (Module 1)."},
-  {mod:1,q:"Your 9am placement is a 40-minute bus ride, and buses on your route are often late. Which plan is most reliable?",
-   options:["Catch the bus due at 8:55 and phone if it's late","Catch the 8:55 bus and stay late to make up any time you lose","Catch the earlier bus due around 8:40 and know your backup route"],answer:2,
+  {v:2,mod:1,q:"Your 9am placement is a 40-minute bus ride, and buses on your route are often late. Which plan is most reliable?",
+   options:["Catch the bus due at 8:55 and phone if it's late","Catch the 8:55 bus as usual, and stay late to make up any time you lose","Catch the earlier bus due around 8:40 and know your backup route"],answer:2,
    why:"Leave enough time that an ordinary delay doesn't make you late. Phoning ahead is for things you couldn't plan for (Module 2)."},
-  {mod:1,q:"A dentist appointment clashes with a placement shift next week. What's best?",
-   options:["Tell your supervisor as soon as it's booked and agree how you'll make up the time","Tell your tutor and leave them to let the placement know","Mention it to your supervisor on the morning of the appointment"],answer:0,
+  {v:2,mod:1,q:"A dentist appointment clashes with a placement shift next week. What's best?",
+   options:["Tell your supervisor as soon as it's booked and agree how you'll make up the time","Tell your tutor and leave them to let the placement know","Mention it to your supervisor on the morning of the appointment, and offer to stay late"],answer:0,
    why:"Tell the people affected yourself, as early as you can, and offer to make up the time (Module 2)."},
-  {mod:2,q:"Someone at work asks you something and you don't know the answer. What's the best reply?",
-   options:["Give your best guess so you don't look unsure","Tell them politely that it isn't your area","'Let me check that for you and I'll come straight back.' Then do it"],answer:2,
+  {v:2,mod:2,q:"Someone at work asks you something and you don't know the answer. What's the best reply?",
+   options:["Give your best guess quickly, so you don't look unsure in front of them","Tell them politely that it isn't your area","'Let me check that for you and I'll come straight back.' Then do it"],answer:2,
    why:"Checking is better than guessing, and coming back when you said you would builds trust (Module 3)."},
   {mod:2,q:"Which of these should NOT go in a handover note or work record?",
    options:["What happened, and at what time","Your own opinion about the person's family","What still needs doing, and who's doing it"],answer:1,
    why:"Records stick to the facts. Write them as if the person might read them one day (Module 3)."},
-  {mod:3,q:"Your sector says you need PPE for a two-minute task, and you're in a hurry. What do you do?",
-   options:["Ask a colleague to do it so you don't have to change","Skip the PPE this once because the job is so quick","Put the PPE on. The risk is the same however quick the job is"],answer:2,
+  {v:2,mod:3,q:"Your sector says you need PPE for a two-minute task, and you're in a hurry. What do you do?",
+   options:["Ask a colleague to do it so you don't have to change","Skip the PPE this once, because the job will only take a couple of minutes","Put the PPE on. The risk is the same however quick the job is"],answer:2,
    why:"Safety rules apply every time, including on short jobs (Module 4)."},
-  {mod:3,q:"Someone posts a 'joke' in a group chat making fun of a classmate's disability, and nobody objects. What's the professional response?",
-   options:["Don't join in, check your classmate is OK, and tell your tutor","Leave the chat quietly so you're not involved","Reply with a neutral emoji so you don't stand out"],answer:0,
+  {v:2,mod:3,q:"Someone posts a 'joke' in a group chat making fun of a classmate's disability, and nobody objects. What's the professional response?",
+   options:["Don't join in, check your classmate is OK, and tell your tutor","Leave the chat quietly so you're not involved in it, and say nothing","Reply with a neutral emoji so you don't stand out"],answer:0,
    why:"Making fun of someone's disability is harassment. Support the person and report it (Module 4)."},
   {mod:4,q:"Your supervisor's feedback is different from what your tutor told you. What should you do?",
    options:["Follow your tutor, because they mark your work","Politely explain the difference and ask which way to do it here","Follow whichever instruction is quicker"],answer:1,
    why:"Raise it calmly and ask. Workplaces sometimes do things differently from college for good reasons (Module 5)."},
-  {mod:4,q:"A service user offers you £20 to say thank you. What do you do?",
-   options:["Accept it, because saying no could seem rude","Accept it and give it to charity","Politely say no and tell your supervisor, following the gifts policy"],answer:2,
+  {v:2,mod:4,q:"A service user offers you £20 to say thank you. What do you do?",
+   options:["Accept it, because saying no could seem rude and upset them after you've helped","Accept it and give it to charity","Politely say no and tell your supervisor, following the gifts policy"],answer:2,
    why:"Gifts blur professional boundaries. Follow the policy and let your supervisor know (Module 5)."},
   {mod:5,q:"A friend asks to borrow your login to print something quickly. What do you do?",
    options:["Say no, and send them to IT to sort out their own account","Log in for them and stay with them while they print","Let them use it this once and change your password afterwards"],answer:0,
@@ -210,34 +209,34 @@ var QUIZ_FORMS = [
   {mod:5,q:"You used an AI tool to help plan an assignment. What does honest use look like?",
    options:["Copying the AI text and changing a few words","Writing it in your own words and saying you used AI, as your course asks","Not mentioning it, as long as the work is good"],answer:1,
    why:"Using AI openly, and saying so, is allowed on many courses. Handing in work that isn't yours is cheating (Module 6)."},
-  {mod:6,q:"It's two days before an interview. What will help most?",
-   options:["Learning a long list of words to describe yourself","Not planning anything so you sound natural","Finding out about the organisation and preparing two or three STAR examples"],answer:2,
+  {v:2,mod:6,q:"It's two days before an interview. What will help most?",
+   options:["Learning a long list of strong words to describe yourself, so you sound confident","Not planning anything so you sound natural","Finding out about the organisation and preparing two or three STAR examples"],answer:2,
    why:"Preparation and real examples work better than describing yourself (Module 7)."},
   {mod:6,q:"In a STAR answer, what should the 'Result' part mainly do?",
    options:["Say what changed because of what you did, and what you learned","Explain what you'd have done in an ideal world","Repeat the situation so the interviewer remembers it"],answer:0,
    why:"The result shows that what you did made a difference (Module 7)."}
  ],
  [ /* ---- Set B ---- */
-  {mod:0,q:"Which of these shows most clearly that someone is reliable?",
-   options:["They're friendly with everyone in the team","They do what they said they'd do, when they said they'd do it","They volunteer for every extra job going"],answer:1,
+  {v:2,mod:0,q:"Which of these shows most clearly that someone is reliable?",
+   options:["They're friendly with everyone in the team","They do what they said they'd do, when they said they'd do it","They volunteer for every extra job going, even when they're already busy"],answer:1,
    why:"Being reliable means keeping your word, every time (Module 1)."},
   {mod:0,q:"You're given a boring job that still needs doing. What's the professional attitude?",
    options:["Point out that it isn't really part of your course","Do it quickly and roughly because it doesn't matter much","Do it properly without complaining, then ask what's next"],answer:2,
    why:"Your attitude shows most on the boring jobs (Module 1)."},
-  {mod:1,q:"You're going to be 15 minutes late. Which of these is most professional?",
-   options:["Phoning your supervisor to say what's happened, when you'll arrive, and sorry","Posting 'Running late, sorry!' in the team group chat","Texting your supervisor after you arrive to explain"],answer:0,
+  {v:2,mod:1,q:"You're going to be 15 minutes late. Which of these is most professional?",
+   options:["Phoning your supervisor to say what's happened, when you'll arrive, and sorry","Posting 'Running late, sorry!' in the team group chat","Texting your supervisor once you arrive, to explain what happened and say sorry"],answer:0,
    why:"Tell the right person directly, before you're due in, with a time (Module 2)."},
-  {mod:1,q:"You come back after a day off sick. What should you do?",
-   options:["Wait for your tutor to send you what you missed","Find out what you missed and catch up without being chased","Ask a classmate for their notes and hand those in"],answer:1,
+  {v:2,mod:1,q:"You come back after a day off sick. What should you do?",
+   options:["Wait for your tutor to send you what you missed","Find out what you missed and catch up without being chased","Ask a classmate for their notes and hand those in as your catch-up work"],answer:1,
    why:"It's up to you to catch up on what you missed (Module 2)."},
-  {mod:2,q:"A client is angry about a delay that wasn't your fault. Once they've finished, what do you say first?",
-   options:["'That wasn't me. It was the other team.'","'It's really busy today, so everyone's waiting.'","'I'm sorry you've been kept waiting. Let me find out what's happening.'"],answer:2,
+  {v:2,mod:2,q:"A client is angry about a delay that wasn't your fault. Once they've finished, what do you say first?",
+   options:["'That wasn't me. It was the other team.'","'It's really busy today, so I'm afraid everyone's having to wait a while.'","'I'm sorry you've been kept waiting. Let me find out what's happening.'"],answer:2,
    why:"Say sorry for their wait and then do something. Blaming others or making excuses makes it worse (Module 3)."},
-  {mod:2,q:"You need to tell your manager something important. Which is best?",
-   options:["A clear message saying what happened, what you've done and what you need from them","A long email with all the background first, so they understand","A quick word while they're busy with something else"],answer:0,
+  {v:2,mod:2,q:"You need to tell your manager something important. Which is best?",
+   options:["A clear message saying what happened, what you've done and what you need from them","A long email with all the background first, so they understand the whole picture properly","A quick word while they're busy with something else"],answer:0,
    why:"Start with the point and what you need (Module 3)."},
-  {mod:3,q:"On placement, a supervisor says your trainers aren't suitable. They're comfortable. What should you do?",
-   options:["Keep them on but stay away from the risky areas","Change into the right footwear, because footwear rules are usually about safety","Explain that comfy shoes help you work more carefully"],answer:1,
+  {v:2,mod:3,q:"On placement, a supervisor says your trainers aren't suitable. They're comfortable. What should you do?",
+   options:["Keep them on but stay away from the risky areas","Change into the right footwear, because footwear rules are usually about safety","Explain that comfy shoes help you work more carefully and safely on your feet all day"],answer:1,
    why:"Rules about clothes and shoes are mostly about safety and hygiene, so follow them exactly (Module 4)."},
   {mod:3,q:"Someone is explaining a task to you. Which body language shows you're listening?",
    options:["Carrying on with your work so you don't waste time","Folding your arms to show you're concentrating","Looking at them and nodding, with your phone away"],answer:2,
@@ -248,14 +247,14 @@ var QUIZ_FORMS = [
   {mod:4,q:"Your workload is affecting your sleep and you're falling behind. What's the professional thing to do?",
    options:["Keep quiet so you don't look weak","Drop the tasks you like least without telling anyone","Tell your tutor or supervisor early so they can help"],answer:2,
    why:"Asking for help early is a good professional habit (Module 5)."},
-  {mod:5,q:"Which post is most likely to cause a problem with your placement?",
-   options:["A photo of a certificate you've earned","A post about a difficult customer you served today, with no photo","A post about a football match at the weekend"],answer:1,
+  {v:2,mod:5,q:"Which post is most likely to cause a problem with your placement?",
+   options:["A photo of a certificate you've earned","A post about a difficult customer you served today, with no photo","A post about a football match at the weekend, tagging your teammates"],answer:1,
    why:"Leaving out the photo doesn't make it OK. Never post about the people you serve (Module 6)."},
   {mod:5,q:"On placement you notice a fire exit blocked by boxes. What do you do?",
    options:["Report it to your supervisor straight away","Move the boxes yourself and say nothing","Assume someone has already reported it"],answer:0,
    why:"Reporting it means someone finds out why it happened and stops it happening again (Module 6)."},
-  {mod:6,q:"An interviewer asks something you can't answer. What's the best response?",
-   options:["Give a confident answer even if you're not sure it's right","Say 'I don't know' and wait for the next question","Be honest, say what you do know, and say how you'd find out"],answer:2,
+  {v:2,mod:6,q:"An interviewer asks something you can't answer. What's the best response?",
+   options:["Give a confident answer, even if you're not completely sure it's right","Say 'I don't know' and wait for the next question","Be honest, say what you do know, and say how you'd find out"],answer:2,
    why:"Being honest and showing how you'd find out works better than bluffing or going quiet (Module 7)."},
   {mod:6,q:"They said they'd decide by Friday. It's now the Tuesday after and you've heard nothing. What do you do?",
    options:["Send one short, polite email asking for an update","Phone every day until someone answers","Assume you didn't get it and move on without asking"],answer:0,
@@ -346,19 +345,19 @@ function getVideo(i,s){
 
 var QUICK_CHECKS=[
  [{q:"Which of these is the best example of being responsible at work?",options:["Staying late every day to show you're committed","Owning up to a mistake before anyone else spots it","Agreeing with your supervisor so there's never any conflict"],answer:1,why:"Being responsible means owning your mistakes and putting them right."},
-  {q:"Employers often say they 'hire for attitude'. What do they mean?",options:["They can train skills, but habits like reliability are harder to teach","Attitude matters more than safety rules","They don't check qualifications"],answer:0,why:"They can teach you the job. They want people with good habits to teach it to."}],
- [{q:"You start at 9:00 and the journey takes 40 minutes. Roughly when should you leave?",options:["8:20, because the journey takes 40 minutes","8:15, and send a message if the traffic's bad","About 8:05 to 8:10, so you arrive early with time to spare"],answer:2,why:"Aim to arrive about 10 minutes early, with a bit extra in case of delays."},
-  {q:"You're off sick. What's the right way to report it?",options:["Use the college's absence route before you're due in, with a reason and when you expect to be back","Email your tutor at lunchtime once you know how you feel","Ask a classmate to tell your tutor at the start of the session"],answer:0,why:"Use the official route yourself, before you're due in."}],
- [{q:"You don't fully understand an instruction. What's best?",options:["Start anyway and ask if it goes wrong","Repeat it back in your own words and ask about the bit you're unsure of","Look it up online later so you don't interrupt"],answer:1,why:"Checking you've understood saves mistakes, and people expect you to ask."},
-  {q:"Which subject line is best for an email to your tutor?",options:["Quick question","Absence: Tuesday 9am, Alex Morgan, Level 2 Group B","URGENT please read"],answer:1,why:"It says what the email is about and who it's from before your tutor even opens it."}],
- [{q:"A placement dress code bans jewellery, but you wear a religious item. What should you do?",options:["Talk to your tutor or supervisor before placement so an adjustment can be agreed","Take it off without saying anything","Wear it anyway, because rules can't apply to religious items"],answer:0,why:"Raise it early so you can agree something that's safe and respectful."},
-  {q:"Why do many sectors ban rings and watches during practical work?",options:["To stop people showing off expensive things","So everyone looks the same","Hygiene and safety, because they trap germs and can catch in equipment"],answer:2,why:"Most dress rules are about safety and hygiene."}],
- [{q:"Some feedback you get feels unfair. What's the best first step?",options:["Explain straight away why it wasn't your fault","Listen, ask for a specific example, then decide calmly whether to talk about it more","Say nothing, even if you think it's wrong"],answer:1,why:"Make sure you understand it first. You can still disagree calmly afterwards."},
-  {q:"A colleague keeps making 'jokes' about your accent. What's the best thing to do?",options:["Laugh along so it stops being a big deal","Make jokes back so it feels equal","Keep a note of what's said and tell your tutor or manager"],answer:2,why:"Repeated comments about who you are can be harassment. Write it down and report it."}],
- [{q:"What's the best way to protect your college account?",options:["A long passphrase you use only for this account, plus two-step verification","A complicated password you also use for social media so you don't forget it","Writing your password in your planner"],answer:0,why:"Use a different passphrase for each account and turn on two-step verification."},
-  {q:"You emailed someone's personal details to the wrong person by mistake. What should you do?",options:["Ask them to delete it and leave it there","Tell your supervisor straight away so they can sort it out","Wait and see if anyone notices"],answer:1,why:"Report data mistakes quickly so they can be put right."}],
- [{q:"Which is the best question to ask at the end of an interview?",options:["How much holiday would I get?","Did I get the job?","What would a good first three months look like in this role?"],answer:2,why:"It shows you're thinking about doing the job well."},
-  {q:"They ask about a weakness. Which answer works best?",options:["I've been slow to speak up in groups, so now I volunteer to present in class","I'm a perfectionist. I just care too much","I don't really have any weaknesses"],answer:0,why:"It's honest and real, and it shows what you're doing about it."}]
+  {v:2,q:"Employers often say they 'hire for attitude'. What do they mean?",options:["They care more about your personality than about whether you can actually do the work","Skills can be taught on the job, but habits like reliability are harder to teach","They pick people who seem confident over people with better grades"],answer:1,why:"They can teach you the job. They want people with good habits to teach it to."}],
+ [{v:2,q:"You start at 9:00 and the journey takes 40 minutes. Roughly when should you leave?",options:["About 8:05, so you'd still arrive early if there's a delay","8:20, because the journey takes exactly 40 minutes","8:15, and phone ahead to your supervisor if it looks like you'll be late"],answer:0,why:"Aim to arrive about 10 minutes early, with a bit extra in case of delays."},
+  {v:2,q:"You're off sick. What's the right way to report it?",options:["Email your tutor during the morning once you know how you feel","Ask a classmate to let your tutor know at the start of the lesson","Use the college's absence route before you're due in, saying when you'll be back"],answer:2,why:"Use the official route, before you're due in."}],
+ [{v:2,q:"You don't fully understand an instruction. What's best?",options:["Repeat back what you heard and ask about the part you're unsure of","Start the task straight away, and ask for help if anything goes wrong later","Watch what someone else does, then copy how they do it"],answer:0,why:"Checking you've understood saves mistakes, and people expect you to ask."},
+  {v:2,q:"Which subject line is best for an email to your tutor?",options:["Question about Tuesday","Absence on Tuesday 9am: Alex Morgan, Group B","URGENT!! Please read this before Tuesday's lesson, thanks"],answer:1,why:"It says what the email is about and who it's from before your tutor even opens it."}],
+ [{v:2,q:"A placement dress code bans jewellery, but you wear a religious item. What should you do?",options:["Take it off quietly on the day, so you don't cause any fuss or delay","Wear it anyway, because religious items are always allowed","Talk to your tutor or supervisor before the placement starts"],answer:2,why:"Raise it early so an adjustment can be agreed."},
+  {v:2,q:"Why do many sectors ban rings and watches during practical work?",options:["Hygiene and safety: they can trap germs or catch in equipment","So that everyone in the team looks the same and smart","So that nothing valuable gets lost or stolen at work"],answer:0,why:"Most dress rules are about safety and hygiene."}],
+ [{v:2,q:"Some feedback you get feels unfair. What's the best first step?",options:["Explain calmly, there and then, why you think the feedback isn't fair","Accept it and say nothing, even if you think it's wrong","Listen, ask for an example, then decide whether to discuss it"],answer:2,why:"Make sure you understand it first. You can still disagree calmly afterwards."},
+  {v:2,q:"A colleague keeps making 'jokes' about your accent. What's the best thing to do?",options:["Keep a note of what's said and tell your tutor or manager","Ignore it, because reacting usually makes it worse","Make a joke back so they know it doesn't bother you"],answer:0,why:"Repeated comments about who you are can be harassment. Write it down and report it."}],
+ [{v:2,q:"What's the best way to protect your college account?",options:["A long passphrase you use only for this account, plus two-step verification","A short password you change every month and never write down","A complicated password you also use for social media so you remember it"],answer:0,why:"Use a different passphrase for each account and turn on two-step verification."},
+  {v:2,q:"You emailed someone's personal details to the wrong person by mistake. What should you do?",options:["Email them and ask them to delete it, and leave it at that","Send it on to the right person quickly, so nobody is affected by it","Tell your supervisor straight away so it can be put right"],answer:2,why:"Report data mistakes quickly so they can be put right."}],
+ [{v:2,q:"Which is the best question to ask at the end of an interview?",options:["How much paid holiday would I get in my first year here?","What would a good first three months look like here?","Is it OK to swap shifts if I have plans?"],answer:1,why:"It shows you're thinking about doing the job well."},
+  {v:2,q:"They ask about a weakness. Which answer works best?",options:["I'm a perfectionist, so I sometimes spend too long on things","I don't think I have any big weaknesses at the moment","I've been slow to speak up in groups, so now I volunteer to present"],answer:2,why:"It's honest and real, and it shows what you're doing about it."}]
 ];
 
 var FURTHER_LINKS=[
