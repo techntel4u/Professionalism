@@ -107,11 +107,11 @@ var Badge = (function(){
   function renderShare(el){
     if(!el || !state.credentialId) return;
     el.innerHTML = (CFG.credentialEndpoint ? '<section class="share-panel save-panel" aria-labelledby="saveTitle">'
-      + '<h3 id="saveTitle">Save to your college record</h3>'
-      + '<p>This adds your certificate to the college\'s records, so you can prove it\'s genuine later. It also saves your three CORE commitments, so your tutor can talk about them with you. '
-      + 'It opens in a new tab. If Google asks, sign in with your college account, then come back and press the button again.</p>'
-      + '<button type="button" class="btn amber" id="saveRecord">'+(state.credentialSent?'Save again':'Save to my college record')+'</button>'
-      + '<p class="muted small-print" id="saveMsg" role="status">'+(state.credentialSent?'You\'ve already pressed this. If the new tab said "Saved", you\'re done.':'')+'</p>'
+      + '<h3 id="saveTitle">Your college record</h3>'
+      + '<p>Your certificate and your three CORE commitments go to the college\'s records, so you can prove it\'s genuine later and your tutor can talk about your commitments with you.</p>'
+      + '<p id="saveMsg" role="status">'+(state.recorded?'✓ Your certificate is saved to your college record.':'Saving your certificate to your college record…')+'</p>'
+      + '<div id="saveManual" hidden><p>We couldn\'t save it automatically. Press the button to save it in a new tab. If Google asks, sign in with your college account, then come back and press it again.</p>'
+      + '<button type="button" class="btn amber" id="saveRecord">Save to my college record</button></div>'
       + '</section>' : '')
       + '<section class="share-panel" aria-labelledby="shareTitle">'
       + '<h3 id="shareTitle">Share your achievement (optional)</h3>'
@@ -146,6 +146,15 @@ var Badge = (function(){
       saveToCollege(); sv.textContent = "Save again";
       document.getElementById("saveMsg").textContent = "A new tab has opened. If it says \"Saved\", you're done. If it asked you to sign in, come back and press the button again.";
     });
+    /* Save the record automatically. If the browser won't allow it, show the button instead. */
+    if(CFG.credentialEndpoint && !state.recorded && window.Cloud){
+      Cloud.record(completionData(), function(ok){
+        var msg = document.getElementById("saveMsg"), man = document.getElementById("saveManual"); if(!msg) return;
+        if(ok){ state.recorded = true; state.credentialSent = true; saveProgress();
+          msg.textContent = "✓ Your certificate is saved to your college record."; if(man) man.hidden = true; }
+        else { msg.textContent = "Your certificate isn't saved to your college record yet."; if(man) man.hidden = false; }
+      });
+    }
     document.getElementById("badgeCopy").addEventListener("click", function(){
       var msg = document.getElementById("badgeMsg"), link = verifyUrl();
       if(navigator.clipboard){ navigator.clipboard.writeText(link).then(function(){ msg.textContent = "Link copied: " + link; }, function(){ msg.textContent = link; }); }

@@ -4,7 +4,7 @@ function freshState(){
   return {sector:null, level:null, name:"", email:"", personCode:"", current:0, pos:{}, done:{}, picks:{},
     reflections:{}, stretch:{}, pledges:[], quizScore:null, quizAnswers:{}, quizAttempts:0,
     quizForm:0, qcDone:{}, selfStart:{}, selfEnd:{},
-    readAloud:false, coreIn:false, completedOn:"", completedISO:"", credentialId:"", credentialSent:false};
+    readAloud:false, coreIn:false, completedOn:"", completedISO:"", credentialId:"", credentialSent:false, recorded:false};
 }
 var state = freshState();
 var SAVE_BASE = "professionalism-programme-v4";
@@ -14,9 +14,15 @@ var GOOGLE_MODE = !!(window.COURSE_CONFIG && COURSE_CONFIG.googleClientId) &&
 function allowedDomains(){ return String(COURSE_CONFIG.allowedDomain||"").toLowerCase().split(/[\s,]+/).map(function(d){ return d.replace(/^@/,""); }).filter(Boolean); }
 /* Each signed-in account gets its own saved progress, so shared computers don't mix learners up. */
 function saveKey(email){ email=(email===undefined?state.email:email)||""; return email ? SAVE_BASE+":"+email.toLowerCase() : SAVE_BASE; }
+function store(key,obj){ try{ localStorage.setItem(key, JSON.stringify(obj)); }catch(e){} }
+function fetchSaved(key){ try{ return JSON.parse(localStorage.getItem(key)||"null"); }catch(e){ return null; } }
+/* Saved in this browser and, when the learner is signed in, to their college account (js/cloud.js),
+   so they can carry on from any computer. _at says when, so the newest save wins. */
 function saveProgress(){
   if(GOOGLE_MODE && !state.email) return;
-  try{ localStorage.setItem(saveKey(), JSON.stringify(state)); }catch(e){}
+  var d={_at:Date.now()}; Object.keys(state).forEach(function(k){ d[k]=state[k]; });
+  store(saveKey(), d);
+  if(window.Cloud) Cloud.save();
 }
 function loadProgress(email){
   state=freshState();
@@ -179,7 +185,7 @@ function missingFor(moduleId){
 }
 function checkModuleComplete(moduleId){
   if(!moduleId || moduleId==="final") return;
-  if(missingFor(moduleId).length===0 && !state.done[moduleId]){ state.done[moduleId]=true; saveProgress(); }
+  if(missingFor(moduleId).length===0 && !state.done[moduleId]){ state.done[moduleId]=true; saveProgress(); if(window.Cloud) Cloud.save(true); }   /* a finished module goes to the college straight away */
   updateProgress();
 }
 
@@ -534,6 +540,12 @@ function onGoogleSignIn(resp){
   if(!state.name) state.name=p.name||"";
   saveProgress();
   showSignedIn();
+  /* Then fetch anything saved on another computer. If it's newer, use it. */
+  if(window.Cloud) Cloud.load(email,function(ok,changed){
+    if(!ok){ Cloud.show("local"); return; }
+    Cloud.show("saved");
+    if(changed && $("welcome") && !$("welcome").hidden){ var n=state.name; loadProgress(email); state.email=email; if(!state.name) state.name=n; showSignedIn(); }
+  });
 }
 function showSignedIn(){
   var signed=!!state.email;
@@ -559,6 +571,7 @@ function showSignedIn(){
 }
 function signOut(){
   if(window.google && google.accounts) google.accounts.id.disableAutoSelect();
+  if(window.Cloud) Cloud.flush();
   state=freshState();
   showWelcome();
 }
@@ -597,6 +610,7 @@ function showWelcome(){
   $("learnerName").value=state.name||"";
   state.personCode=String(state.personCode||"").replace(/\D/g,""); $("personCode").value=state.personCode;
   if(GOOGLE_MODE) showSignedIn();
+  $("saveNote").textContent=(GOOGLE_MODE && COURSE_CONFIG.credentialEndpoint) ? "Your progress is saved in this browser and to your college account, so you can carry on from any college computer. When you finish, your name, email, person code, sector, level, score, completion date and three CORE commitments are saved to the college's completions list." : "Your details and progress are kept in this browser. Your name goes on your certificate.";
   $("sectorGrid").innerHTML=SECTORS.map(function(s){
     return '<button type="button" class="sector" data-sector="'+s.id+'" aria-pressed="'+(state.sector===s.id)+'">'
       +'<span class="mono">'+s.mono+'</span><span><b>'+esc(s.label)+'</b><span>'+esc(s.sub)+'</span></span></button>';

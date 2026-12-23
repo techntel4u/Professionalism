@@ -14,6 +14,16 @@
  *      with only the learner's name, course, course area, stage and completion date.
  *      Email and person code stay in the sheet. To withdraw a certificate, change its Status to "Revoked".
  *
+ * PROGRESS (added December 2026): the courses also keep each learner's progress here, so they can carry on from any
+ * computer. The course talks to this script through a hidden frame and gets a short message back.
+ * POST {action:'progress', course, ref, data}: saves where the signed-in learner is now, in a separate
+ *      "Course progress" spreadsheet. One row per learner per course, overwritten each time; earlier saves aren't kept.
+ * GET  ?action=load&course=DL&ref=...: sends back the signed-in learner's own row. Nobody can load anyone else's.
+ * POST {action:'record', embed:true, ref}: the same as the button, but answers with a message instead of a page,
+ *      so the certificate is saved without the learner having to press anything.
+ * After changing this file: Deploy > Manage deployments > Edit (pencil) > Version: New version > Deploy.
+ * The web app URL stays the same.
+ *
  * The academic year runs from 1 August to 31 July, so a completion in March 2027 is in 2026-27.
  */
 var HEADERS = ['Recorded at', 'Academic year', 'Course', 'Credential ID', 'Name', 'Email', 'Person code', 'Course area', 'Level',
@@ -87,6 +97,90 @@ function page_(title, kind, bodyHtml) {
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
+/* A tiny page that sends a message to the course page that opened it in a hidden frame. */
+function message_(obj) {
+  var json = JSON.stringify(obj).replace(/</g, '\\u003c');
+  return HtmlService.createHtmlOutput('<script>try{window.top.postMessage(' + json + ',"*")}catch(e){}</script>')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/* Progress: ONE row per learner per course, holding only where they are now. Each save overwrites it.
+   It lives in its own spreadsheet, "Course progress", which the script makes the first time it's needed,
+   so the Course completions sheet stays small and quick to open. */
+var PROGRESS_HEADERS = ['Email', 'Course', 'Updated', 'Stage', 'Data 1', 'Data 2', 'Data 3', 'Data 4'];
+var CHUNK = 45000;   // a cell holds up to 50,000 characters
+
+function progressSheet_() {
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('PROGRESS_ID'), ss = null;
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (err) { ss = null; } }
+  if (!ss) {
+    ss = SpreadsheetApp.create('Course progress (saved by the courses)');
+    props.setProperty('PROGRESS_ID', ss.getId());
+    var first = ss.getSheets()[0];
+    first.setName('Progress');
+    first.appendRow(PROGRESS_HEADERS);
+    first.setFrozenRows(1);
+    first.getRange(1, 1, 1, PROGRESS_HEADERS.length).setFontWeight('bold');
+  }
+  return ss.getSheetByName('Progress') || ss.getSheets()[0];
+}
+
+/* The row for this learner and course, or 0. TextFinder is fast even with thousands of rows. */
+function progressRow_(sh, email, course) {
+  var found = sh.getRange('A:A').createTextFinder(email).matchEntireCell(true).matchCase(false).findAll();
+  for (var i = 0; i < found.length; i++) {
+    var r = found[i].getRow();
+    if (r > 1 && sh.getRange(r, 2).getValue() === course) return r;
+  }
+  return 0;
+}
+
+function signedIn_() {
+  try { return String(Session.getActiveUser().getEmail() || '').toLowerCase(); } catch (err) { return ''; }
+}
+
+function saveProgress_(d) {
+  var email = signedIn_(), course = /^(DL|PP)$/.test(d.course) ? d.course : '';
+  if (!email || !course || !d.data) return message_({ cwc: 'saved', ref: d.ref, error: 'nosignin' });
+  var text = JSON.stringify(d.data);
+  if (text.length > CHUNK * 4) return message_({ cwc: 'saved', ref: d.ref, error: 'toobig' });
+  var parts = [0, 1, 2, 3].map(function (i) { var p = text.slice(i * CHUNK, (i + 1) * CHUNK); return p ? "'" + p : ''; });
+  var stage = String(d.data.level || '').replace(/[^a-z0-9]/gi, '').slice(0, 10);
+  var values = [email, course, new Date(), stage].concat(parts);
+  var sh = progressSheet_(), row = progressRow_(sh, email, course);
+  if (!row) {
+    /* Only adding a new learner needs the lock, so two first saves can't make two rows. */
+    var lock = LockService.getScriptLock();
+    if (!lock.tryLock(8000)) return message_({ cwc: 'saved', ref: d.ref, error: 'busy' });
+    try {
+      row = progressRow_(sh, email, course);
+      if (!row) { sh.appendRow(values); return message_({ cwc: 'saved', ref: d.ref }); }
+    } finally { lock.releaseLock(); }
+  }
+  sh.getRange(row, 1, 1, values.length).setValues([values]);
+  return message_({ cwc: 'saved', ref: d.ref });
+}
+
+function loadProgress_(p) {
+  var email = signedIn_(), course = /^(DL|PP)$/.test(p.course) ? p.course : '';
+  if (!email || !course) return message_({ cwc: 'progress', ref: p.ref, error: 'nosignin' });
+  var sh = progressSheet_(), row = progressRow_(sh, email, course), data = null;
+  if (row) {
+    var r = sh.getRange(row, 1, 1, PROGRESS_HEADERS.length).getValues()[0];
+    data = [r[4], r[5], r[6], r[7]].map(function (x) { return String(x || ''); }).join('');   // Sheets drops the leading '
+  }
+  return message_({ cwc: 'progress', ref: p.ref, data: data });
+}
+
+/* Optional tidy-up: removes progress rows not updated for a year. Run it by hand, or add a monthly trigger
+   (Triggers > Add trigger > removeOldProgress > Time-driven > Month timer). */
+function removeOldProgress() {
+  var sh = progressSheet_(), last = sh.getLastRow(); if (last < 2) return;
+  var cutoff = new Date(Date.now() - 365 * 24 * 3600 * 1000);
+  var dates = sh.getRange(2, 3, last - 1, 1).getValues();
+  for (var i = dates.length - 1; i >= 0; i--) { if (dates[i][0] instanceof Date && dates[i][0] < cutoff) sh.deleteRow(i + 2); }
+}
+
 function now_() {
   return Utilities.formatDate(new Date(), 'Europe/London', "d MMMM yyyy 'at' HH:mm");
 }
@@ -97,7 +191,9 @@ function doPost(e) {
     var raw = (e && e.parameter && e.parameter.data) || (e && e.postData && e.postData.contents) || '';
     d = JSON.parse(raw);
   } catch (err) { d = null; }
+  if (d && d.action === 'progress') return saveProgress_(d);
   var m = d && ID_PATTERN.exec(String(d.id || '').toUpperCase());
+  if (d && d.embed && (d.action !== 'record' || !m)) return message_({ cwc: 'recorded', ref: d.ref, error: 'bad' });
   if (!d || d.action !== 'record' || !m) {
     return page_('Something went wrong', 'bad', '<p>We couldn\'t read your certificate details. Go back to the course and press <b>Save to my college record</b> again.</p>');
   }
@@ -126,6 +222,7 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+  if (d.embed) return message_({ cwc: 'recorded', ref: d.ref, id: id });
   return page_('Saved to your college record', 'good',
     '<p>Well done, ' + esc_(d.name) + '. Your certificate for <b>' + esc_(COURSES[m[1]]) + '</b>'
     + (d.level ? ' (' + esc_(d.level) + ')' : '') + ' is saved.</p>'
@@ -135,6 +232,7 @@ function doPost(e) {
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
+  if (p.action === 'load') return loadProgress_(p);
   if (p.action !== 'verify') {
     return page_('Go back to the course', 'info',
       '<p>If you were saving your certificate, you had to sign in first, so the details were lost on the way.</p>'

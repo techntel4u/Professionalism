@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>Professionalism Programme | City of Wolverhampton College</title>
-<link rel="stylesheet" href="css/styles.css?v=20261223b" />
+<link rel="stylesheet" href="css/styles.css?v=20261223d" />
 </head>
 <body>
 <div class="wrap">
@@ -66,7 +66,7 @@
       <label class="f" id="codeBlock">Your person code <small>Numbers only. Ask your tutor if you're not sure what it is.</small>
         <input type="text" id="personCode" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Person code" />
       </label>
-      <p class="muted small-print">Your details and progress are kept in this browser, and your details go on your certificate. At the end, when you press 'Save to my college record', your name, email, person code, sector, level, score, completion date and three CORE commitments are sent to the college's completions list.</p>
+      <p class="muted small-print" id="saveNote">Your details and progress are kept in this browser, and your details go on your certificate. At the end, when you press 'Save to my college record', your name, email, person code, sector, level, score, completion date and three CORE commitments are sent to the college's completions list.</p>
     </div>
     <div class="mod-nav"><button type="button" class="btn secondary" data-wiz="0">← Back</button><button type="button" class="btn" data-wiz="2" id="wiz1Next" disabled>Next →</button></div>
   </div>
@@ -132,6 +132,7 @@
         <div class="progress-fill" id="progressFill"></div>
       </div>
       <p class="progress-note" id="progressNote"></p>
+      <p class="muted small-print sync-note" id="syncNote" role="status"></p>
       <ul class="nav-list" id="navList"></ul>
       <div class="finished-links" id="finishedLinks" hidden>
         <button type="button" class="btn secondary small" id="myCertBtn">My certificate</button>
@@ -146,13 +147,14 @@
 
 <footer class="page">Professionalism Programme. Made by BLT (Business Learning Technology), City of Wolverhampton College. <a href="tutor.html">Tutor guide</a></footer>
 </div>
-<script src="js/config.js?v=20261223b"></script>
-<script src="js/data.js?v=20261223b"></script>
-<script src="js/narration-files.js?v=20261223b"></script>
-<script src="js/narration-map.js?v=20261223b"></script>
-<script src="js/audio.js?v=20261223b"></script>
-<script src="js/modules.js?v=20261223b"></script>
-<script src="js/badge.js?v=20261223b"></script>
-<script src="js/app.js?v=20261223b"></script>
+<script src="js/config.js?v=20261223d"></script>
+<script src="js/data.js?v=20261223d"></script>
+<script src="js/narration-files.js?v=20261223d"></script>
+<script src="js/narration-map.js?v=20261223d"></script>
+<script src="js/audio.js?v=20261223d"></script>
+<script src="js/modules.js?v=20261223d"></script>
+<script src="js/badge.js?v=20261223d"></script>
+<script src="js/cloud.js?v=20261223d"></script>
+<script src="js/app.js?v=20261223d"></script>
 </body>
 </html>
