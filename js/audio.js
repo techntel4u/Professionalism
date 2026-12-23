@@ -24,8 +24,9 @@ var Narr = (function(){
   }
   function playCurrent(){
     player.src = BASE + list[pos] + ".mp3";
-    var p = player.play(); if(p && p.catch) p.catch(function(){ reset(); });
+    var p = player.play(); if(p && p.catch) p.catch(function(err){ reset(); if(onBlocked && err && err.name==="NotAllowedError"){ var f=onBlocked; onBlocked=null; f(); } });
   }
+  var onBlocked = null;
   function reset(){ list=[]; pos=0; status="idle"; label(btn,"idle"); }
   player.addEventListener("ended", function(){
     pos++; if(pos < list.length) playCurrent(); else reset();
@@ -161,7 +162,29 @@ var Narr = (function(){
       Array.prototype.forEach.call(document.querySelectorAll("#welcome .listen-bar"), function(x){ x.remove(); });
       var clips = n===0 ? ["home"] : n===1 ? [GOOGLE_MODE ? "setup-about-google" : "setup-about"] : n===2 ? ["setup-sector"] : n===3 ? ["setup-level"] : n===4 ? ["core-1",{clip:"core-1-keyword",level:"foundation"}] : ["core-"+(n-3)];
       var anchor = n===0 ? document.querySelector("#wiz0 .hero-sub") : document.querySelector("#wiz"+n+" h2");
-      if(anchor) attach(anchor, clips, {toggle: n<4 || ready(clips), autoplay: n!==0});
+      var hb = anchor ? attach(anchor, clips, {toggle: n<4 || ready(clips), autoplay: n!==0}) : null;
+      /* The welcome on screen 1 plays by itself for every learner, once per visit (December 2026).
+         Browsers block sound until the learner has tapped the page, so if it's blocked it starts on the
+         first mouse click or tap there. Key presses don't start it, so keyboard and screen reader users
+         aren't talked over. Every other screen still plays only with Listen or Read aloud. */
+      onBlocked = null;
+      if(n===0 && hb && status==="idle"){
+        var played = false; try{ played = sessionStorage.getItem("ppWelcomePlayed")==="1"; }catch(e){}
+        if(!played){
+          var panel = document.getElementById("wiz0");
+          onBlocked = function(){
+            function go(e){
+              if(!panel || panel.hidden || !document.body.contains(hb)){ off(); return; }
+              if(e.target && e.target.closest && e.target.closest("button,a,input,label,select,textarea,summary")) return;
+              off(); if(status==="idle") start(clips, hb);
+            }
+            function off(){ document.removeEventListener("pointerdown", go, true); }
+            document.addEventListener("pointerdown", go, true);
+          };
+          try{ sessionStorage.setItem("ppWelcomePlayed","1"); }catch(e){}
+          start(clips, hb);
+        }
+      }
     }
   };
 })();
