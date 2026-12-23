@@ -205,6 +205,7 @@ function wireScenario(id, options, moduleId){
 /* ================= MODULE COMPLETION ================= */
 var moduleRequirements={};
 function activityDone(req){
+  if(/^reflect-/.test(req.id)) return !reflectProblem(state.reflections[req.id.slice(8)]);
   if(DOIT_FIELDS[req.id]) return doitDone(req.id);
   var p=state.picks[req.id];
   if(p===undefined) return false;
@@ -270,15 +271,40 @@ function quickCheckScreens(i){
       }};
   });
 }
-/* Do it now (checked, and needed to finish the module) or Make it yours (optional), then the stretch task. */
+/* Make it yours: needs a real answer before Next (December 2026). Entry level needs fewer words. */
+function reflectProblem(v){
+  v=String(v||"").trim(); var min=state.level==="foundation"?8:12;
+  var words=v.match(/[A-Za-z\u00C0-\u024F']+/g)||[];
+  var real=words.filter(function(w){ return w.length>=2 && /[aeiouy]/i.test(w) && !/(.)\1\1/i.test(w) && !/^(asdf|qwer|zxcv|sdf|jkl)/i.test(w); });
+  var uniq={}; real.forEach(function(w){ uniq[w.toLowerCase()]=1; });
+  if(!v) return "Write your answer to move on.";
+  if(words.length>=min && real.length<min) return "Use real words, so it makes sense to someone reading it.";
+  if(real.length<min) return "Write a bit more: at least "+min+" words. You have "+real.length+".";
+  if(Object.keys(uniq).length<Math.ceil(min*0.6)) return "Use real words, so it makes sense to someone reading it.";
+  return "";
+}
+/* Do it now (checked, and needed to finish the module) or Make it yours (needed), then the optional stretch task. */
 function taskScreens(i, r){
   var id=MODULES[i].id, t=levelTask(id), out=[], prompt=isY2() ? REFLECT_Y2[id] : REFLECT_PROMPTS[id];
   if(r && r.task) out.push(r.task);
-  else if(prompt) out.push({t:"Make it yours", clips:[clipPre()+id+"-make-it-yours"+(isY2()?"":"-v2")], html:'<p class="point-text">'+esc(prompt)+'</p>'
+  else if(prompt){
+    var key="reflect-"+id;
+    if(!(moduleRequirements[id]||[]).some(function(q){ return q.id===key; })) (moduleRequirements[id]=moduleRequirements[id]||[]).push({id:key,count:1});
+    out.push({t:"Make it yours", act:key, clips:[clipPre()+id+"-make-it-yours"+(isY2()?"":"-v2")], html:'<p class="point-text">'+esc(prompt)+'</p>'
     +(state.level==="foundation"&&t?'<div class="starters"><b>Need a start?</b> '+esc(t.task)+'</div>':'')
-    +'<textarea data-reflect="'+id+'" aria-label="Your answer" placeholder="Write a few sentences…">'+esc(state.reflections[id]||"")+'</textarea>'
-    +'<p class="muted">Optional. It saves as you type and goes in your learning record, which you can choose to share with your tutor.</p>',
-    wire:function(){ var el=document.querySelector("[data-reflect]"); el.addEventListener("input",function(){ state.reflections[id]=el.value; saveProgress(); }); }});
+    +'<label class="sr" for="reflect_'+id+'">Your answer</label>'
+    +'<textarea id="reflect_'+id+'" data-reflect="'+id+'" aria-describedby="reflectNote_'+id+'" placeholder="Write a few sentences…">'+esc(state.reflections[id]||"")+'</textarea>'
+    +'<p class="field-hint" id="reflectNote_'+id+'" aria-live="polite"></p>'
+    +'<p class="muted">It saves as you type and goes in your learning record, which you can choose to share with your tutor.</p>',
+    gate:function(){ return !reflectProblem(state.reflections[id]); },
+    wire:function(){
+      var el=document.querySelector("[data-reflect]"), note=$("reflectNote_"+id), touched=false;
+      function show(){ var p=reflectProblem(el.value); note.textContent=(touched||el.value)&&p?p:(p?"":"✓ Saved in your learning record."); note.classList.toggle("show",!!note.textContent); }
+      el.addEventListener("input",function(){ state.reflections[id]=el.value; saveProgress(); show(); refreshGate(); checkModuleComplete(id); });
+      el.addEventListener("blur",function(){ touched=true; show(); });
+      show();
+    }});
+  }
   if(state.level!=="foundation" && t && t.task){
     out.push({t:"Stretch yourself (optional)", clips:isY2()?["y2-"+id+"-stretch"]:undefined, html:'<p class="point-text">'+esc(t.task)+'</p>'
       +'<textarea data-stretch="'+id+'" aria-label="Your stretch answer" placeholder="Optional…">'+esc(state.stretch[id]||"")+'</textarea>'
@@ -376,7 +402,7 @@ function renderScreen(){
   window.scrollTo({top:0,left:0,behavior:"instant"});
   var t=$("screenTitle"); if(t) t.focus({preventScroll:true});
 }
-var ACTIVITY_NAMES={m1classify:"the 'do it or don't?' activity",m2sc1:"the cancelled-bus question",m2sc2:"the 'you're ill' question",
+var ACTIVITY_NAMES={"reflect-m1":"the 'Make it yours' answer","reflect-m4":"the 'Make it yours' answer","reflect-m5":"the 'Make it yours' answer","reflect-m6":"the 'Make it yours' answer",m1classify:"the 'do it or don't?' activity",m2sc1:"the cancelled-bus question",m2sc2:"the 'you're ill' question",
   m3listen:"the 'someone is upset' question",m3email:"the 'which email?' question",m4classify:"the 'dressed and ready?' activity",
   m5fb:"the feedback question",m5team:"the struggling-teammate question",m6classify:"the 'online and honest?' activity",
   m7star:"the interview-answer question",m7follow:"the after-the-interview question",qc:"the two 'check your learning' questions",

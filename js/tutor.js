@@ -46,7 +46,7 @@ function tutorPack(){
     L.push("Teaching and activity screens: "+r.screens.map(function(x){return x.t;}).join("; ")+".");
     L.push("");
     if(r.task) L.push("Do it now: "+r.task.t.replace(/^Do it now: /,"")+". "+(DOIT_FIELDS[r.task.act]?DOIT_FIELDS[r.task.act].intro:""));
-    else { var pr=isY2()?REFLECT_Y2[m.id]:REFLECT_PROMPTS[m.id]; if(pr) L.push("Make it yours (optional): "+pr); }
+    else { var pr=isY2()?REFLECT_Y2[m.id]:REFLECT_PROMPTS[m.id]; if(pr) L.push("Make it yours (needed to finish the module): "+pr); }
     L.push("");
     L.push("### What you've learned (end-of-module review)");
     (isY2()?SUMMARY_Y2[m.id](s):moduleSummary(m.id,s)).forEach(function(x){ L.push("- "+x); });
