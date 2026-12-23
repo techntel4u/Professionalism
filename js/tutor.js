@@ -38,7 +38,7 @@ function tutorPack(){
   var keep={level:state.level, current:state.current};
   MODULES.slice(0,7).forEach(function(m,i){
     state.current=i; RENDER_MOD=m.id;
-    var r=(isY2() && RENDER_Y2[m.id]) ? RENDER_Y2[m.id]() : RENDER[m.id](), o=isY2()?OUTCOMES_Y2[m.id]:OUTCOMES[i].outcome;
+    var r=(isY2() && RENDER_Y2[m.id]) ? (window.Y2_MID=m.id, RENDER_Y2[m.id]()) : RENDER[m.id](), o=isY2()?OUTCOMES_Y2[m.id]:OUTCOMES[i].outcome;
     L.push("");
     L.push("## Module "+(i+1)+": "+modTitle(i)+" (about "+modMins(i)+" minutes)");
     L.push("Learners will be able to "+o+(isY2()?"":" Skills practised: "+OUTCOMES[i].skills.join(", ")+"."));

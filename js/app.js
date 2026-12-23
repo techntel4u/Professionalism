@@ -320,7 +320,7 @@ function buildScreens(i){
   var m=MODULES[i];
   if(m.id==="final") return finalScreens();
   RENDER_MOD=m.id;
-  var r=(isY2() && RENDER_Y2[m.id]) ? RENDER_Y2[m.id]() : RENDER[m.id]();
+  var r=(isY2() && RENDER_Y2[m.id]) ? (window.Y2_MID=m.id, RENDER_Y2[m.id]()) : RENDER[m.id]();
   RENDER_INTRO[i]=r.intro;
   if(r.task && r.task.act && !(moduleRequirements[m.id]||[]).some(function(q){ return q.id===r.task.act; })) moduleRequirements[m.id].push({id:r.task.act,count:1});
   return arrangeModule(i, introScreens(i), r.screens, summaryScreen(i), quickCheckScreens(i), taskScreens(i, r), completeScreen(i));

@@ -59,7 +59,7 @@ function cards(title, list){
   return "<p class='point-text'>"+title+"</p><div class='card-list'>"+list.map(function(p){
     return "<div class='card-item'><b>"+p[0]+"</b><p>"+p[1]+"</p></div>"; }).join("")+"</div>";
 }
-function y2s(t, html, role, extra){ var s={t:t, html:html, role:role||"teach", clips:["y2-"+MODULES[state.current].id+"-"+slugify(t)]}; if(extra) Object.keys(extra).forEach(function(k){ s[k]=extra[k]; }); return s; }
+function y2s(t, html, role, extra){ var s={t:t, html:html, role:role||"teach", clips:["y2-"+(window.Y2_MID||MODULES[state.current].id)+"-"+slugify(t)]}; if(extra) Object.keys(extra).forEach(function(k){ s[k]=extra[k]; }); return s; }
 function slugify(t){ return String(t).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""); }
 
 /* ---- Module 1 ---- */
