@@ -181,7 +181,8 @@ var Narr = (function(){
             function off(){ document.removeEventListener("pointerdown", go, true); }
             document.addEventListener("pointerdown", go, true);
           };
-          try{ sessionStorage.setItem("ppWelcomePlayed","1"); }catch(e){}
+          /* Only count it as played once sound has really started, not when the browser blocked it. */
+          player.addEventListener("playing", function mark(){ player.removeEventListener("playing", mark); try{ sessionStorage.setItem("ppWelcomePlayed","1"); }catch(e){} });
           start(clips, hb);
         }
       }
