@@ -36,7 +36,7 @@ Sign-in confirms who the learner is on their own device. Saved progress stays in
 
 ## For tutors
 
-Open tutor.html, which is linked as "Tutor guide" at the bottom of the course. It explains how the course works and lists the level tasks, the activity and quick-check answers, both sets of final-check answers, the video scripts and the sector standards. Pick a sector and level at the top to see those examples. You can print the guide or download it as a Markdown file.
+Open tutor.html (https://techntel4u.github.io/Professionalism/tutor.html). It isn't linked from the course because it has all the answers in it, so share the address with tutors only. Anyone who has the address can open it. It explains how the course works and lists the level tasks, the activity and quick-check answers, both sets of final-check answers, the video scripts and the sector standards. Pick a sector and level at the top to see those examples. You can print the guide or download it as a Markdown file.
 
 The top of the guide lists the local details learners are told to ask you for: how to report an absence, the safeguarding contact, student support and IT help.
 

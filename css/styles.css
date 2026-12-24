@@ -415,6 +415,7 @@ body{font-size:18px}
 .module .rate-row b{font-size:.98rem}
 @media(min-width:760px){.module .rate-row{grid-template-columns:1fr 1.4fr;align-items:center}}
 .module .rate-btn{border-radius:10px;white-space:nowrap}
+@media(max-width:360px){.module .rate-btns{grid-template-columns:repeat(2,1fr)}}
 
 .summary-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
 .summary-list li{background:var(--good-bg);border-radius:14px;padding:12px 16px 12px 46px;position:relative;font-size:1.06rem;line-height:1.5}
@@ -494,7 +495,7 @@ body{font-size:18px}
 .share-actions .btn{min-width:230px;text-align:center;text-decoration:none}
 .share-actions .cred{margin:0 0 4px}
 .btn.linkedin{background:#0a66c2;color:#fff}
-@media(max-width:640px){ .share-grid{grid-template-columns:1fr} .share-grid img{max-width:300px} .share-actions .btn{width:100%} }
+@media(max-width:640px){ .share-grid{grid-template-columns:minmax(0,1fr)} .share-grid img{max-width:min(300px,100%)} .share-actions{min-width:0} .share-actions .btn{width:100%;min-width:0} }
 @media print{ .share-panel{display:none!important} }
 .verify-page{max-width:640px;margin:30px auto;text-align:left}
 .verify-logo{display:block;margin:0 0 10px;height:90px;width:auto}
